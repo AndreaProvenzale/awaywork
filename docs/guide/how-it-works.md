@@ -4,7 +4,7 @@ description: How a run works, from items to units, the queue of rules, the quota
 
 # How it works
 
-A run collects items from your sources, gives each the skill of the first queue rule it matches, groups them into one unit per feature, and hands each unit to a worker while the quota allows. awaywork then publishes what the worker left and writes the morning report.
+A run collects items from your sources, gives each the skill of the first queue rule it matches, groups them into one unit per feature, and hands each unit to a worker while the quota allows. Then it publishes what the worker left and writes the morning report.
 
 ```mermaid
 flowchart TD
@@ -30,7 +30,7 @@ flowchart TD
   publish --> report
 ```
 
-awaywork itself is plain code, and `awaywork plan` shows what it would do before a run. Only workers call a model: each step, and the optional [gate judges](./workflows/gates.md#judges) and [`sync`](./config/chains.md#conflicts) conflict resolution, all run in the unit's clone. The one exception is the quota probe in `plan`, `run` and `doctor`: one Haiku turn for Claude; Codex reads its quota without one.
+Awaywork itself is plain code, and `awaywork plan` shows what it would do before a run. Only workers call a model: each step, and the optional [gate judges](./workflows/gates.md#judges) and [`sync`](./config/chains.md#conflicts) conflict resolution, all run in the unit's clone. The one exception is the quota probe in `plan`, `run` and `doctor`: one Haiku turn for Claude; Codex reads its quota without one.
 
 ## Items
 
@@ -123,4 +123,4 @@ A rule's `deliver` says what its unit leaves. The opt-in ones are never a skill'
 | `plan` | A plan posted on your item, waiting for your approval. Opt-in |
 | `push` | Commits fast-forwarded onto your own PR. Opt-in |
 
-The worker never pushes or posts. It commits, and writes what it wants published to `.away/out/`: `pr.md` for a PR, `report.md` for a report. awaywork does the rest. A skill commits unless it reports, as `review` and `plan` do, and a chain that committed nothing reports. What each value does, and when a `pr` stays a draft, is in [Each `deliver`](./results.md#each-deliver).
+The worker never pushes or posts. It commits, and writes what it wants published to `.away/out/`: `pr.md` for a PR, `report.md` for a report. Awaywork does the rest. A skill commits unless it reports, as `review` and `plan` do, and a chain that committed nothing reports. What each value does, and when a `pr` stays a draft, is in [Each `deliver`](./results.md#each-deliver).

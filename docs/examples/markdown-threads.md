@@ -6,7 +6,7 @@ description: A thread host script keeping one Markdown file per card, in a folde
 
 A [thread host](../guide/config/custom-sources.md#thread-hosts) script.
 
-One file per card, in a folder only you write to, like a corner of your Obsidian vault. A `### <who> · <time>` line heads each reply, and since a file can't tell who wrote a line, `mine` is whoever the heading names: a thread only while you're the sole writer (a personal vault, not a shared drive). awaywork writes there too, so the script escapes heading lines it appends (`\### `) and the step's text can't start a reply.
+One file per card, in a folder only you write to, like a corner of your Obsidian vault. A `### <who> · <time>` line heads each reply, and since a file can't tell who wrote a line, `mine` is whoever the heading names: a thread only while you're the sole writer (a personal vault, not a shared drive). Awaywork writes there too, so the script escapes heading lines it appends (`\### `) and the step's text can't start a reply.
 
 ```js
 // threads.mjs: awaywork's threads as Markdown files in a folder only you write to

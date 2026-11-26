@@ -25,7 +25,7 @@ for fs in / $(findmnt -rn -t ext2,ext3,ext4,xfs,btrfs -o TARGET | grep -vx /); d
     sed 's/^\(default:other::.\)w/\1-/' | sudo setfacl --restore=-
 done
 
-# Nothing the worker sends leaves but over loopback, where awaywork's proxy lets a phase's hosts through, and no resolver answers it (docs/guide/safety/isolation.md). A test keeps these equal to `wallLines`.
+# Nothing the worker sends leaves but over loopback, where awaywork's proxy lets a phase's hosts through, and no resolver answers it (docs/guide/safety/network.md). A test keeps these equal to `wallLines`.
 sudo iptables -C OUTPUT -m owner --uid-owner awaywork -j REJECT 2> /dev/null || sudo iptables -I OUTPUT -m owner --uid-owner awaywork -j REJECT
 sudo iptables -C OUTPUT -m owner --uid-owner awaywork -o lo -j ACCEPT 2> /dev/null || sudo iptables -I OUTPUT -m owner --uid-owner awaywork -o lo -j ACCEPT
 sudo iptables -C OUTPUT -m owner --uid-owner awaywork -o lo -p udp --dport 53 -j REJECT 2> /dev/null || sudo iptables -I OUTPUT -m owner --uid-owner awaywork -o lo -p udp --dport 53 -j REJECT

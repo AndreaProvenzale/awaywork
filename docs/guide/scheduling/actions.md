@@ -24,7 +24,7 @@ It writes a workflow with a cron at each window's start (none with `windows: []`
 
 Then commit, add the secrets it lists as unset (`GH_TOKEN`, provider tokens, and any `secrets` of sources, repos, MCP servers and `notify`), and run it once from the Actions tab. `schedule remove` deletes the workflow.
 
-`GH_TOKEN` is your classic personal access token: `repo` reads your PRs, issues, checks and logs and pushes branches and drafts; `workflow` lets it push branches that touch workflow files; `read:org` shows teammates with private org membership, whose text would otherwise be [hidden](../safety/index.md#public-repos), and reads the teams in `trust`.
+`GH_TOKEN` is your classic personal access token: `repo` reads your PRs, issues, checks and logs and pushes branches and drafts; `workflow` lets it push branches that touch workflow files; `read:org` shows teammates with private org membership, whose text would otherwise be [hidden](../safety/trust.md#public-repos), and reads the teams in `trust`.
 
 Details:
 
@@ -64,7 +64,7 @@ It runs only `API-12`, outside any window, retrying even after a failed attempt.
 
 - `concurrency: awaywork` cancels nothing: a dispatch waits for the nightly run, and GitHub keeps only the newest pending run.
 - It spends daytime quota; as a run outside the windows, workers stop at `present_session_max` (40% of the 5-hour window by default).
-- "Run it when Sentry escalates" needs a relay: as far as we know Sentry's webhooks can't send what GitHub's dispatch API wants. awaywork ships none and holds no credentials for one; a small function calling `gh workflow run` does it.
+- "Run it when Sentry escalates" needs a relay: as far as we know Sentry's webhooks can't send what GitHub's dispatch API wants. Awaywork ships none and holds no credentials for one; a small function calling `gh workflow run` does it.
 
 ## Reports from the runner
 

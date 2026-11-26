@@ -53,7 +53,7 @@ forge: github                 # the default; leave it out
 
 ## Tracker tokens
 
-awaywork only reads with a tracker token, except for [`on_done`](./queue-rules.md#on-done), [questions](../workflows/questions.md#questions) and [plans](../workflows/plans.md), and never hands it to the agent unless you list it in an [MCP server](./mcp.md)'s `secrets`.
+A tracker token only reads, except for [`on_done`](./queue-rules.md#on-done), [questions](../workflows/questions.md#questions) and [plans](../workflows/plans.md), and never reaches the agent unless you list it in an [MCP server](./mcp.md)'s `secrets`.
 
 - **Asana** has no read-only token: make one just for awaywork, so you can revoke it alone.
 - **Linear:** a personal API key (Settings > Account > Security & access), read-only when offered, or with write for those three.

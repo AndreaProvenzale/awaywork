@@ -70,13 +70,13 @@ GitHub's own:
 | --- | --- | --- |
 | `label` | PRs, issues | Its labels |
 | `author` | PRs, issues | The author's login |
-| `trusted` | PRs, issues | The author is on the repo's [`trust`](../safety/index.md#trusting-an-author) list, by default an owner, member or collaborator, or you |
+| `trusted` | PRs, issues | The author is on the repo's [`trust`](../safety/trust.md#trusting-an-author) list, by default an owner, member or collaborator, or you |
 | `mine` | PRs, issues | A PR you authored, an issue assigned to you |
-| `ours` | PRs | awaywork opened it |
+| `ours` | PRs | Awaywork opened it |
 | `draft` | PRs | It's a draft |
 | `review_requested` | PRs | Your review is requested |
 | `checks` | PRs | `failing`, `pending` or `passing` |
-| `unresolved_threads` | PRs | Those [shown to the agent](../safety/index.md#public-repos) |
+| `unresolved_threads` | PRs | Those [shown to the agent](../safety/trust.md#public-repos) |
 | `my_unresolved_threads` | PRs | Those you started |
 | `files` | PRs | The first 500 paths it touches; test with `matches` |
 | `changed_lines` | PRs | Additions plus deletions |

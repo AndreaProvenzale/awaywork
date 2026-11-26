@@ -8,14 +8,14 @@ Integrity rules never move, whatever the config says:
 
 - The model never picks where its work goes and never holds a write token: awaywork does every write, where the config says.
 - Nothing force-pushes, merges, approves, pushes onto someone else's branch, or comments on someone's behalf.
-- awaywork pushes only [branches that didn't exist](#new-branches-only), unless a rule opts in to fast-forwarding [your own PR's branch](#onto-your-own-pr) (`deliver: push`), or it fast-forwards [its own draft](#its-own-draft), while the draft's head is still the one it left, to continue work it started.
+- Awaywork pushes only [branches that didn't exist](#new-branches-only), unless a rule opts in to fast-forwarding [your own PR's branch](#onto-your-own-pr) (`deliver: push`), or it fast-forwards [its own draft](#its-own-draft), while the draft's head is still the one it left, to continue work it started.
 - [PRs it opens](#prs-it-opens) are drafts unless the rule says `deliver: pr`, and go only into the default branch or your own PR's branch.
 - It [writes to a tracker](#tracker-writes) only on items a rule matched as yours, its comments marked as awaywork's, at a destination the config names, and puts [files](#files-in-the-store) only in the store the config names.
 - It opens a [new issue or page](#thread-issues) only as a rule's thread, one per item a rule matched as yours, assigned to you, at the host the config names, and closes only its own threads.
 - A review it leaves (`deliver: pending_review`) [stays your pending one](#reports-and-pending-reviews), which only you see until you submit it.
 - Every PR and pushed commit [says it came from awaywork](#the-trailer).
 
-Reach, how loud a PR is, is the rule's choice and quiet by default: a draft that pings nobody, unless a rule opts in to a ready PR or a push onto your PR. On someone else's PR there's only a report, or with `deliver: pending_review` your pending review, both seen by you alone, even when [`trust`](./index.md#trusting-an-author) lists its author: it never changes what awaywork writes. [Where results go](../results.md) lays out who sees what.
+Reach, how loud a PR is, is the rule's choice and quiet by default: a draft that pings nobody, unless a rule opts in to a ready PR or a push onto your PR. On someone else's PR there's only a report, or with `deliver: pending_review` your pending review, both seen by you alone, even when [`trust`](./trust.md#trusting-an-author) lists its author: it never changes what awaywork writes. [Where results go](../results.md) lays out who sees what.
 
 ## New branches only
 
@@ -66,7 +66,7 @@ A `skill` gate's judge is a model and can be fooled, which only makes it fail to
 
 - Its git sees the commits as pushed. On a plan or report it reads a read-only copy of what the step left, and the post is what the step left either way.
 - If it leaves a commit, a moved HEAD, an uncommitted change or a changed `.away/out/` file, awaywork restores the clone and fires the gate; an error, stop or failure to run fires it too. Only a process that outlived the watchdog could change a file after that check.
-- It runs as on [an untrusted author's PR](./index.md#other-people-s-prs-are-data), the clone being the agent's: its skill is yours or built in, never the repo's, though Codex still reads the `AGENTS.md` and skills the agent could edit ([Judges](../workflows/gates.md#judges)).
+- It runs as on [an untrusted author's PR](./trust.md#other-people-s-prs-are-data), the clone being the agent's: its skill is yours or built in, never the repo's, though Codex still reads the `AGENTS.md` and skills the agent could edit ([Judges](../workflows/gates.md#judges)).
 
 ## Tracker writes
 
@@ -113,14 +113,14 @@ Files go only to the [store](../workflows/store.md) the config names, put by awa
 
 A new issue only as a rule's [thread](../workflows/posts.md#threads): one per item a `thread: github` rule matched as yours, in its repo on the configured forge, assigned to you, through the `gh` login PRs use.
 
-- awaywork's posts for the item go there, marked as usual, and only your replies there are answers.
+- Its posts for the item go there, marked as usual, and only your replies there are answers.
 - It finds the issue again only among open issues your account opened whose marker names the item, so someone else's issue with the marker is never taken for it (it stays an ordinary item).
 - It closes only that issue, with a marked comment, once the card's source says it's done. Whether the card is yours is read off the card, every run.
 - A [custom thread host](../config/custom-sources.md#thread-hosts) opens, comments on and closes threads through its `write`, and says which replies are yours with `mine`; awaywork sends it only the card's key, title and link and its own posts. It must keep each post one comment, since part of a post is the model's text and a split-off piece could pass for your reply.
 
 ## Publishing from the clone
 
-awaywork fetches the clone's HEAD into a repo of its own, adds the trailer, diffs and pushes there. The unit's commits are those after what the clone held before setup.
+Awaywork fetches the clone's HEAD into a repo of its own, adds the trailer, diffs and pushes there. The unit's commits are those after what the clone held before setup.
 
 - The clone's config, attributes, hooks and refs, which the agent can write, don't steer the push, pick which commits get the trailer, or run anything: after setup and each agent run, and around each check, awaywork restores the original config and deletes `.git/info/attributes`.
 - Its git runs no hook, ignores replace refs, diffs only from commits it resolved itself (so `changed` gates and `when: { changed }` see what's pushed), and runs no git in a submodule, even with your global `submodule.recurse` or `diff.submodule`.
@@ -131,7 +131,7 @@ awaywork fetches the clone's HEAD into a repo of its own, adds the trailer, diff
 ## Reports and pending reviews
 
 - `report` delivery pushes nothing.
-- `pending_review` pushes nothing either: awaywork leaves the last report and the line comments from `review.json` on the PR as your **pending** review, at the commit the clone read. Only you see it, and nobody is notified, until you submit, edit or discard it. awaywork never submits, approves or requests changes. It works on any PR, forks included; on your own you can submit it only as a comment.
+- `pending_review` pushes nothing either: awaywork leaves the last report and the line comments from `review.json` on the PR as your **pending** review, at the commit the clone read. Only you see it, and nobody is notified, until you submit, edit or discard it. Submitting, approving and requesting changes stay yours. It works on any PR, forks included; on your own you can submit it only as a comment.
 - When a step failed or stopped or the run ended first, it delivers the report alone with the reason, so a cut-short review doesn't sit ready to submit. Likewise when GitHub refuses the review, as when you already have a pending one there, which stays. GitHub refuses a whole review over one comment off the diff, so then every comment goes in the body.
 
 ## The trailer

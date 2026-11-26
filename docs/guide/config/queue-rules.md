@@ -71,7 +71,7 @@ The section and status names are guesses; the [`/away` setup](../away.md#set-up)
 
 ## Your reviewed awaywork PRs
 
-awaywork's own PRs match only rules whose top-level `where` names `ours` (in `any` it's an error), so they wait for your review. After it:
+Awaywork's own PRs match only rules whose top-level `where` names `ours` (in `any` it's an error), so they wait for your review. After it:
 
 ```yaml
 - skill: fix
@@ -202,7 +202,7 @@ What it writes to:
 - A missing status names the ones there are: `ENG-12 has no transition to "In Review", only to "QA", "Done"`.
 - Bitbucket and a custom source without `write` can't move; `doctor` warns. The token needs write scope (`write:jira-work`, a Linear key with write); Asana's and gh's have it.
 - A result over 30 KB isn't posted. Neither write fails the unit; errors are masked in the report.
-- Each write changes the item's updated time. awaywork reads it before and after; if it's still the plan's (or the result's), it records the new one so its own writes don't look like a change, while someone else's still counts. A custom `write` prints both times for this; otherwise make the rule stop matching where the item moved to.
+- Each write changes the item's updated time. Awaywork reads it before and after; if it's still the plan's (or the result's), it records the new one so its own writes don't look like a change, while someone else's still counts. A custom `write` prints both times for this; otherwise make the rule stop matching where the item moved to.
 
 ## `run: soon`
 

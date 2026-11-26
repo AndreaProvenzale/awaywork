@@ -42,7 +42,7 @@ interface Source {
 - **`write`** gets `{ op: 'comment', body }` or `{ op: 'move', to }`. Leave it out when the tracker can't be written to.
   - A move goes to the status, state, section or label named `to` in the tracker's words, ignoring case, and throws naming the ones there are when none matches.
   - In that read right before the write, read the assignee too and throw `<key> is no longer yours` when the item isn't the user's any more: `mine` is from plan time.
-  - Return the item's `updated` as the tracker has it right before the write and right after, read back when the calls don't return it. awaywork records `after` only while `before` is the one it read, so its own change doesn't look new next run and nobody else's gets lost.
+  - Return the item's `updated` as the tracker has it right before the write and right after, read back when the calls don't return it. Awaywork records `after` only while `before` is the one it read, so its own change doesn't look new next run and nobody else's gets lost.
   - Set `mine: true` on each comment the user wrote, unless the tracker says someone else edited it last: `isAwayworkComment` counts a comment as awaywork's only with its mark and `mine`. Tell the user's comments by the item's own assignee when items are read as assigned to them, rather than with one more call.
 - **`discover`** returns, read only, the names a config and `where` need: workspaces, projects, teams, statuses, as plain data (strings, lists of them, lists of records like it).
   - `awaywork sources <id>` prints it, and calls it for an unconfigured source too, with only the schema's defaults in `cfg`: throw saying what to configure when the source can't do without it.

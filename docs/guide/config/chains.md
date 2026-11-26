@@ -48,7 +48,7 @@ The PR body is the `pr.md` the steps kept, plus an `## Awaywork chain` section w
 How a chain ends:
 
 - A step that leaves nothing for the next ends it (a committing step with no commits, a report step with no report), and the rest are passed over; the chain counts as finished.
-- So does a step that asks: `.away/out/questions.md` plus `ask` in `.away/out/status` (`implement` on a vague item). awaywork posts the questions on your item and publishes any commits, a PR as a draft; your reply reruns the unit, within minutes under [`run: soon`](./queue-rules.md#run-soon) ([Questions](../workflows/questions.md#questions)).
+- So does a step that asks: `.away/out/questions.md` plus `ask` in `.away/out/status` (`implement` on a vague item). Awaywork posts the questions on your item and publishes any commits, a PR as a draft; your reply reruns the unit, within minutes under [`run: soon`](./queue-rules.md#run-soon) ([Questions](../workflows/questions.md#questions)).
 - So does `continue`: its commits open as a draft a later run goes on with ([Continue](../workflows/questions.md#continue)).
 - A failed or stopped step, or the window's end, ends it and publishes what it has. A PR it opened or commits it [pushed](#push) wait for your review; otherwise it runs again next run. Ctrl-C publishes nothing.
 
@@ -58,7 +58,7 @@ Details:
 - The rule's `deliver` decides where commits go; steps have no `deliver` or `branch`. A committing skill that should only report is a [skill of your own](../skills.md#write-your-own).
 - `model: { claude: [sonnet, opus] }` [retries a failed step](./queue-rules.md#retry-on-the-next-model) on the second, and the chain goes on.
 - A chain counts once against [caps](./providers.md#windows-limits-and-budget) and its rule's `units`, once its first step has a provider; over a cap it's skipped whole.
-- On someone else's PR or a fork's, [trusted](../safety/index.md#trusting-an-author) author or not, a chain that could commit is skipped with the reason; `deliver: report` makes it a review chain, and `pending_review` leaves its last report as your pending review.
+- On someone else's PR or a fork's, [trusted](../safety/trust.md#trusting-an-author) author or not, a chain that could commit is skipped with the reason; `deliver: report` makes it a review chain, and `pending_review` leaves its last report as your pending review.
 - A skill runs at most once outside loops, and once across loops: a loop may repeat the rule's skill, as in `fix` then `loop: [review, fix]`.
 - Steps are named `<unit>-<skill>`, in a loop `<unit>-<skill>-<round>`, each with a numbered folder under the run's `units/<unit>/`, next to `out/` with what the chain published:
 
@@ -185,7 +185,7 @@ queue:
 
 Details:
 
-- awaywork runs `git merge --no-ff` of the base as fetched, first thing, before any repo code, with your identity and no signing config. A clean merge runs no worker, spends no quota and gets no gates: no model wrote anything.
+- Awaywork runs `git merge --no-ff` of the base as fetched, first thing, before any repo code, with your identity and no signing config. A clean merge runs no worker, spends no quota and gets no gates: no model wrote anything.
 - A clean merge can still be wrong (two branches adding the same block), so `setup` then [`verify`](./repos.md#repos-and-instructions) run on the merged tree, the only repo code here; a failure goes into the report and the push still happens, for your `checks: failing` rule to pick up.
 - Only that merge is pushed. If `setup` or `verify` amend it, commit on top or move the branch, nothing is, and the report says the head isn't awaywork's merge.
 - An up-to-date branch pushes nothing (`already up to date with <base>`), a finished attempt: the PR is unchanged until it or its base moves, and awaywork remembers the base head it tried, since a base push doesn't touch the PR's `updated`.
@@ -194,7 +194,7 @@ Details:
 
 ### Conflicts
 
-When the PR reads `conflicts: true` at plan time, the unit gets a provider and quota like any other. awaywork still makes the merge before any repo code, leaves the conflict in the clone, markers and all, and lists it in `.away/context/merge.md`:
+When the PR reads `conflicts: true` at plan time, the unit gets a provider and quota like any other. Awaywork still makes the merge before any repo code, leaves the conflict in the clone, markers and all, and lists it in `.away/context/merge.md`:
 
 ```markdown
 awaywork merged `awaywork-resolve-base` (at 95202a5, 2 commits) into `awaywork-resolve-feature`, and these files conflict:

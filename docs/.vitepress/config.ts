@@ -6,7 +6,8 @@ import { type DefaultTheme, defineConfig } from 'vitepress'
 const repo = 'https://github.com/AndreaProvenzale/awaywork'
 const screens = new URL('screens/', import.meta.url)
 const site = 'https://andreaprovenzale.github.io/awaywork/'
-const description = 'A harness that runs your coding agents on your real tasks, under rules you set'
+const description =
+  'A harness that runs your coding agents on your real tasks: you set what runs and what it reaches'
 
 const sidebar: DefaultTheme.SidebarItem[] = [
   {
@@ -74,7 +75,9 @@ const sidebar: DefaultTheme.SidebarItem[] = [
     collapsed: true,
     items: [
       { text: 'Overview', link: '/guide/safety/' },
+      { text: 'Network', link: '/guide/safety/network' },
       { text: 'Isolation', link: '/guide/safety/isolation' },
+      { text: 'Trust', link: '/guide/safety/trust' },
       { text: 'What awaywork publishes', link: '/guide/safety/publishes' },
     ],
   },

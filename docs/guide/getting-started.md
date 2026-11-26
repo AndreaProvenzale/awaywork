@@ -68,7 +68,7 @@ queue:
     where: { type: pr, mine: true, checks: failing }
 ```
 
-With no [`queue`](./how-it-works.md#the-queue), nothing runs. GitHub issues need a rule of their own, e.g. `implement` for issues labelled `awaywork` (see [Configuration](./config/index.md)). awaywork reads the issues assigned to you, so assign yourself too: the label alone plans nothing, unless a [`search`](./config/sources.md) reads it.
+With no [`queue`](./how-it-works.md#the-queue), nothing runs. GitHub issues need a rule of their own, e.g. `implement` for issues labelled `awaywork` (see [Configuration](./config/index.md)). Only issues assigned to you are read, so assign yourself too: the label alone plans nothing, unless a [`search`](./config/sources.md) reads it.
 
 Check it:
 

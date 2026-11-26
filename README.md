@@ -7,11 +7,11 @@
 
 **You're away, your agents work**
 
-> Run your coding agents on your real tasks, under rules you set. awaywork paces your quota and brings you only the decisions that matter.
+> Run your coding agents on your real tasks, under rules you set. It paces your quota and brings you only the decisions that matter.
 
 You log off with red CI, 11 PR comments and a QA ticket that just says "broken on Safari"; your agents pick them up.
 
-awaywork is a CLI. It pulls items from your forge and task tracker, and rules you write pick what runs and with which skill. The vendors' stock agent CLIs do the work headless, with your login. You get draft PRs, reports and questions on your own items, and you decide at the points that matter: approving a plan, answering a question, settling what a gate flagged, merging.
+Awaywork is a CLI. It pulls items from your forge and task tracker, and rules you write pick what runs and with which skill. The vendors' stock agent CLIs do the work headless, with your login. You get draft PRs, reports and questions on your own items, and you decide at the points that matter: what it reaches, whose PRs it trusts, approving a plan, answering a question, settling what a gate flagged, merging.
 
 ```mermaid
 flowchart LR
@@ -48,6 +48,8 @@ No Claude Code? Codex gets the same skill through [its plugin](docs/guide/agents
 | [Chains and loops](docs/guide/config/chains.md) | More steps after a rule's skill, in the same clone: conditions, review-and-fix loops, pushing onto your PR |
 | [Plans](docs/guide/workflows/plans.md) | A feature split into tasks on your card. Once you approve, they run as PRs or reports, across repos too |
 | [Gates](docs/guide/workflows/gates.md) | A glob, a script or a judge spots a change that wants a human and puts a decision card on top of the PR or post |
+| [Network](docs/guide/safety/network.md) | Hosts the agent may reach, none by default |
+| [Trust](docs/guide/safety/trust.md#trusting-an-author) | Whose PRs get your setup and MCP, collaborators by default. Anyone else's is data |
 | [Posts that wait](docs/guide/workflows/posts.md#posts-that-wait) | A result lands on your item and waits; your approve hands the item to the next rule |
 | [Threads](docs/guide/workflows/posts.md#threads) | A card that can't take awaywork's posts gets a GitHub issue for them, assigned to you, or a page on a host of your own |
 | [Store](docs/guide/workflows/store.md) | Files a post pins go wherever your command puts them, and the next unit gets them back |
@@ -57,8 +59,20 @@ No Claude Code? Codex gets the same skill through [its plugin](docs/guide/agents
 
 ## Guardrails
 
+Settings you control, and rules that never move, whatever the config says.
+
+### Yours to set
+
+- **Rules** pick what runs. With none, nothing does.
+- **`deliver`**: a draft PR from a new branch by default, or a ready PR, a push onto your own PR or your pending review.
+- **`network`**: the hosts the agent's shell may reach, none by default.
+- **`trust`**: whose PRs get your setup and MCP, `collaborators` by default. Anyone else's PR is data.
+- **`isolation`**: with `none`, the default on your machine, the agent runs as you and reads what you can. `user` and `container` keep your files out of reach; hosted runners and awaywork's image always use `user`.
+- **`mcp`**: the servers, and their secrets, a rule's units get. None by default.
+
+### Never moves
+
 - **The agent holds no write token.** Only its own login reaches it, plus the secrets of any MCP servers a rule names: no forge token, no other agent's login. PR diffs, threads and CI logs are prefetched into files, and awaywork does every write, where the config says.
-- **Not a sandbox on your machine.** There the agent runs as you and can read what you can, your `gh` login and ssh agent included. On GitHub's hosted runners, in awaywork's container image and on Linux with `isolation: user` it runs as a user of its own, which can't; with `isolation: container`, in a fresh container per command that sees only the clone, on your Mac too.
 - **It pushes only branches that didn't exist** (`away/<key>` unless configured), unless a rule opts in to fast-forwarding your own PR's branch (`deliver: push`), or it fast-forwards its own draft, while the draft's head is still the one it left, to continue work it started.
 - **It never force-pushes, merges or approves,** touches someone else's branch, or comments on someone's behalf.
 - **It writes to a tracker only on items a rule matched as yours,** at a destination the config names, its comments signed `— awaywork`: a step's questions, a rule's plan or a unit's result. Your reply there runs it again. A rule can opt in to moving your item once its work is published (`on_done`).
