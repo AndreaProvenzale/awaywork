@@ -1,5 +1,6 @@
 ---
 description: A custom source for your unresolved Sentry issues with their latest stack trace, and a rule for fix.
+aside: false
 ---
 
 # Sentry errors

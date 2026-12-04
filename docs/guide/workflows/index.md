@@ -15,7 +15,7 @@ Where a run stops for a person, and how the work goes on from your answer:
 - [Store](./store.md): big plans, contracts and screenshots live outside the post and [come back](./store.md#files-that-come-back) to the next step.
 - [Proving a change](./proving.md): a skill of your own shows the change does what the card asks, and gates check what it left.
 
-awaywork keeps none of this in its state dir: every wait is read off the item, its PR or its thread, so a fresh runner still waits and goes on.
+None of this is kept in the state dir: every wait is read off the item, its PR or its thread, so a fresh runner still waits and goes on.
 
 A feature card under a `deliver: plan` rule, with an `implement` rule and a review-and-fix [loop](../config/chains.md#loops) taking its tasks, stops for you at the plan, at any questions, and at the PR. Your reply is what moves it on:
 

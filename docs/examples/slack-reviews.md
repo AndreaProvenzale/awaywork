@@ -1,5 +1,6 @@
 ---
 description: A notify hook that posts to a Slack incoming webhook once per finished review step.
+aside: false
 ---
 
 # A Slack message when a review is ready

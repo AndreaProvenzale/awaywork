@@ -1,5 +1,6 @@
 ---
 description: A notify hook that writes each plan step's report to a Notion page, and why a hook beats an MCP server here.
+aside: false
 ---
 
 # A Notion page per plan
@@ -33,4 +34,4 @@ Swap `plan` for any skill; a committing step has the PR body in `$AWAYWORK_REPOR
 
 - **Deterministic:** the page is written whenever the step is done, in your script's shape, not when the model remembers.
 - **The token stays with you:** a server's secret is one the agent can read, and its tools are ones injected text can call ([Safety](../guide/safety/index.md#mcp-servers)). The hook runs after the worker; the agent never sees its secrets.
-- **Every PR:** MCP servers don't start on a PR by an author off [`trust`](../guide/safety/index.md#trusting-an-author), so a `review` of a stranger's PR would have no Notion; a collaborator's does. The hook still sees that step.
+- **Every PR:** MCP servers don't start on a PR by an author off [`trust`](../guide/safety/trust.md#trusting-an-author), so a `review` of a stranger's PR would have no Notion; a collaborator's does. The hook still sees that step.

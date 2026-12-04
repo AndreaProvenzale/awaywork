@@ -61,12 +61,31 @@ Details:
 - The item must still match a rule unless `--skill` [picks one](../skills.md#run-one-on-an-item-no-rule-takes); it runs after a failed attempt, present outside a window, away inside one, and waits for the worker in progress like a [soon run](./machine.md#soon-runs). `--detach` changes nothing. Failures say why and exit 1: `no unit "CH-9" in the plan; awaywork plan --why CH-9 says why`, `CH-1 is running in run 20261104-220137`.
 - Two commands at a time, a third turned away (`2 commands are running, try again`), 2 minutes each. A silent command gets a `{}` line every 30 s to keep the proxy open; Ctrl-C stops it on the box. A queued `run --unit` is the daemon's by then.
 - A box that's down or a wrong token fails in one line: `can't reach AWAYWORK_REMOTE (http://127.0.0.1:8480): read ECONNRESET`, `AWAYWORK_REMOTE (http://127.0.0.1:7480) refused AWAYWORK_REMOTE_TOKEN`.
-- Remove the two lines to go back to local runs. A laptop daemon opens no port while `AWAYWORK_REMOTE` is set. A leaked token and rotation: [Safety](../safety/index.md#the-remote-token).
+- Remove the two lines to go back to local runs. A laptop daemon opens no port while `AWAYWORK_REMOTE` is set. A leaked token and rotation: [below](#the-remote-token).
 - Two [profiles](./machine.md#two-profiles-on-one-machine) with daemons on one machine share port 7480: set `AWAYWORK_REMOTE_TOKEN` in one profile's `.env` only.
+
+## The remote token
+
+`AWAYWORK_REMOTE_TOKEN` lets your laptop reach the container's daemon. Whoever has it and the domain gets:
+
+- **Reads:** `report`, `plan`, `stats`, `sources`, `doctor`, `schedule status`: your items' text, reports and the box's paths. `sources <id>` takes any built-in source, configured or not, so it shows what the box's credentials see (login and orgs; workspaces, teams, projects, statuses). Configured secrets are masked.
+- **A few writes, inside the usual guardrails:** `skip`, `unskip`, `pause`, `resume`, `approve` with notes (marking it, or replying `approve <notes>`, marked as awaywork's, on its plan), and `run --unit` of an item a rule already takes. Nothing a run couldn't do on your items.
+- **Nothing else:** an allowlist of commands and flags, never a shell; arguments are plain text (`x; touch /tmp/pwned` is just a missing key). Always its own config: `--config` or `-c` is refused anywhere, a flag's value included; no cwd or env from the request; `report`'s run id must be in its runs dir. So no `init`, `config`, `schedule install` or `remove`, no full `run`, no env or credentials: `GH_TOKEN` and the agents' logins stay in the container.
+
+The daemon blanks it before anything starts, so no agent, setup, check or spawned command gets it. Under `isolation: user`, which the image always uses, they can't reach it. Under `none` they run as the daemon's user and can read its env (`/proc/<pid>/environ`), like your other secrets ([Not a sandbox](../safety/isolation.md#not-a-sandbox)). From inside the image:
+
+```
+as awaywork, AWAYWORK_REMOTE_TOKEN=[unset]
+{"error":"wrong token"}
+```
+
+The daemon speaks plain HTTP; TLS is the proxy's (Coolify's Traefik, your Caddy), which is why outside the image it listens on `127.0.0.1` only. Use an `https://` `AWAYWORK_REMOTE` across networks you don't own. It's compared in constant time and never logged. To rotate, set a new one in Coolify (or `.env`), redeploy and update your laptop's env file: the old one dies with the old container. Remove it and redeploy to close the port.
+
+[Over ssh](#over-ssh), the token stays in the box's env file: what reaches the daemon is your ssh login, which can do all that and more already. Calls still go through the daemon's allowlist.
 
 ## Over ssh
 
-awaywork on a box of its own, a VPS under systemd from [`schedule install`](./machine.md), a home server, a Mac mini: you can ssh in, so use that. No proxy, TLS or token on the laptop:
+Awaywork on a box of its own, a VPS under systemd from [`schedule install`](./machine.md), a home server, a Mac mini: you can ssh in, so use that. No proxy, TLS or token on the laptop:
 
 ```sh
 AWAYWORK_REMOTE=ssh://box   # or ssh://you@host:2222

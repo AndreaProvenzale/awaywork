@@ -1,14 +1,15 @@
 ---
 description: A rule for low-risk work whose PRs open ready unless a gate fires, and a GitHub workflow of your own that turns on auto-merge for them.
+aside: false
 ---
 
 # Auto-merge low-risk PRs
 
 A rule and a workflow to adapt.
 
-awaywork never merges, so the merging is yours: a workflow in the repo, under your token, that acts on the PRs awaywork leaves ready.
+Awaywork never merges, so the merging is yours: a workflow in the repo, under your token, that acts on the PRs it leaves ready.
 
-awaywork's part is what "ready" means: no gate fired.
+Its part is what "ready" means: no gate fired.
 
 ```yaml
 queue:
@@ -55,4 +56,4 @@ jobs:
 
 ## What it costs
 
-awaywork won't push onto a PR with auto-merge on, since that would merge commits nobody reviewed ([`push`](../guide/config/chains.md#push)). A `fix` rule with `deliver: push` that matches these PRs runs, then the push is refused, so a red check there needs a new PR or you turning auto-merge off (`gh pr merge --disable-auto`). Auto-merge waits on a red check, so nothing lands meanwhile.
+Awaywork won't push onto a PR with auto-merge on, since that would merge commits nobody reviewed ([`push`](../guide/config/chains.md#push)). A `fix` rule with `deliver: push` that matches these PRs runs, then the push is refused, so a red check there needs a new PR or you turning auto-merge off (`gh pr merge --disable-auto`). Auto-merge waits on a red check, so nothing lands meanwhile.

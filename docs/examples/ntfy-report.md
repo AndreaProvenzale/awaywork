@@ -1,5 +1,6 @@
 ---
 description: A notify hook that sends the morning report to ntfy, or Slack.
+aside: false
 ---
 
 # The morning report on your phone

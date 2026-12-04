@@ -53,13 +53,13 @@ providers:
 
 Workers skip your user-level agent config. What you do want them to have, on every unit including someone else's PR (a trusted author's loads the clone's config too), goes here:
 
-- `claude: { settings }`: a settings file, relative to the config, passed as `--settings`. Auto-memory stays off, its `sandbox` keys merge with the [Bash sandbox](../safety/isolation.md#claude-s-shell-is-offline)'s (ours win; your `filesystem` and `network` keys stay, your `allowedDomains` join the unit's [`network`](./repos.md) and, like it, are left out on an untrusted author's PR, and under `user` the worker's HOME joins `allowWrite`), and workers run in `dontAsk` mode: a tool not pre-approved, by awaywork or your `permissions.allow`, is denied.
+- `claude: { settings }`: a settings file, relative to the config, passed as `--settings`. Auto-memory stays off, its `sandbox` keys merge with the [Bash sandbox](../safety/network.md#claude-s-shell-is-offline)'s (ours win; your `filesystem` and `network` keys stay, your `allowedDomains` join the unit's [`network`](./repos.md) and, like it, are left out on an untrusted author's PR, and under `user` the worker's HOME joins `allowWrite`), and workers run in `dontAsk` mode: a tool not pre-approved, by awaywork or your `permissions.allow`, is denied.
 - `codex: { config }`: each key passed as `codex exec -c key=value`.
 
 Cursor takes only `model` (its `auto` when unset). Details:
 
 - It needs `CURSOR_API_KEY` in the env file, even on your machine: each run gets a fresh `HOME` in the clone, `.away/agent-home`, so none of your `~/.cursor` comes along, `agent login` included. Make a key in Cursor's dashboard.
-- awaywork writes that `HOME`'s permissions: any shell command, read and write, plus the `tools` of the rule's [MCP servers](./mcp.md). Never `--force`.
+- Awaywork writes that `HOME`'s permissions: any shell command, read and write, plus the `tools` of the rule's [MCP servers](./mcp.md). Never `--force`.
 - Its commits can carry `Co-authored-by: Cursor <cursoragent@cursor.com>`, as Claude Code's can.
 - A Cursor subagent is one turn toward the cap and one `task:` line in `worker.log`, whatever it does inside; `limits.unit_minutes` bounds it.
 - Its usage shows only in its dashboard, so it runs on the [fallback](../how-it-works.md#budget) caps and sits out runs started outside a window.
@@ -112,7 +112,7 @@ limits:
 
 It runs in the clone like any worker, the prompt in the file `$AWAYWORK_PROMPT`, output to `worker.log`; exit 0 is a finished unit. (`--auto` approves whatever your opencode config doesn't deny; check your version's `--help`.) There's no turn cap, so `limits.unit_minutes` is required. The keys are in the [reference](../../reference/config.md#providers-key).
 
-A `probe` prints the quota as JSON. awaywork paces against the `long` window; `short` only feeds the session stop:
+A `probe` prints the quota as JSON. Pacing goes by the `long` window; `short` only feeds the session stop:
 
 ```json
 {

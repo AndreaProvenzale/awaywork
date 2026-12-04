@@ -54,7 +54,7 @@ Extra skills also fall back to the [repo's own skill folders](#bring-your-repo-s
 Details:
 
 - A config outside `~/.config/awaywork/` (`--config`, `AWAYWORK_CONFIG`) uses its own `skills/`; `doctor` warns while the default folder holds skills it doesn't use.
-- On the PR of an author off your [`trust`](./safety/index.md#trusting-an-author) list, `.awaywork/skills/` is theirs and skipped.
+- On the PR of an author off your [`trust`](./safety/trust.md#trusting-an-author) list, `.awaywork/skills/` is theirs and skipped.
 - A skill from `~/.claude/skills/`: link it in, `ln -s ~/.claude/skills/<name> ~/.config/awaywork/skills/<name>`.
 - On a runner or in a container, yours are the copy `schedule install` puts in `.awaywork/skills/`.
 - `doctor` sees user and built-in skills only, so it warns about repo skills, which resolve at run time; a skill found nowhere fails the unit with `unknown skill`.
@@ -105,7 +105,7 @@ Details:
 - The context is the post-run copy, so files the worker edited under `context/` replay as edited. Setup gets no repo `secrets`; MCP servers don't start.
 - Only a unit's first step, on its rule's first model. A later [`then`](./config/chains.md#then) step starts from commits only the chain's clone had, and records no `replay.json`, nor does a [retry](./config/queue-rules.md#retry-on-the-next-model), a unit that never started, or one from before replay existed.
 - The clone is still the worker's, `.git` included: read its files, but run no git in it, not even `git status`, `git diff` or `git log`, nor its scripts. A worker's submodule config runs its `core.fsmonitor` on your `git status`, as would the clone's `core.pager` if the replay couldn't restore its config; an `.envrc`, a `package.json` script or editor tasks run as you too, what `user` and `container` prevent.
-- awaywork restores `.git/config` and removes `.git/hooks`, nothing more, unless the clone is lost, and prints where it stays, even on failure.
+- Awaywork restores `.git/config` and removes `.git/hooks`, nothing more, unless the clone is lost, and prints where it stays, even on failure.
 
 ## Write your own
 
@@ -155,6 +155,6 @@ What a skill writes in `.away/out/`:
 - **`status`:** one word when a step stops, as the harness asks: `done`, `ask` or `continue`. A skill writing none works as before ([Questions](./workflows/questions.md#questions), [Continue](./workflows/questions.md#continue)).
 - **`verdict`:** one lowercase word, like `pass`, shown in the report and matched by a [loop](./config/chains.md#loops)'s `until`.
 - **`review.json`:** line comments, `[{ "path": "src/limit.ts", "line": 42, "body": "Burst should come from config." }]`, `line` on the new side, at most 100 comments and 100 KB. Under [`pending_review`](./how-it-works.md#delivery) they land on lines the diff adds or shows, `report.md` the body; if GitHub refuses one, all go in the body, and an invalid file is dropped, the result saying why. Otherwise unread.
-- **`questions.md`**, with `ask` in `status`: plain text (Jira and Asana show no Markdown), at most 30 KB. awaywork posts it on your item and waits ([Questions](./workflows/questions.md#questions)); the next `item.md` shows it under `awaywork's questions`, replies after. Without `ask`, a committing step went on and nobody reads it.
-- **`plan.yml`:** asked for under `deliver: plan`, in the shape the prompt spells out (the `planned` rules' skills, the repos a task may name, task ids a closed PR retired), optionally with a contract file; any skill can write it. awaywork checks it and posts it with `report.md` ([Plans](./workflows/plans.md)); the next `item.md` shows it under `awaywork's plan`.
+- **`questions.md`**, with `ask` in `status`: plain text (Jira and Asana show no Markdown), at most 30 KB. Awaywork posts it on your item and waits ([Questions](./workflows/questions.md#questions)); the next `item.md` shows it under `awaywork's questions`, replies after. Without `ask`, a committing step went on and nobody reads it.
+- **`plan.yml`:** asked for under `deliver: plan`, in the shape the prompt spells out (the `planned` rules' skills, the repos a task may name, task ids a closed PR retired), optionally with a contract file; any skill can write it. Awaywork checks it and posts it with `report.md` ([Plans](./workflows/plans.md)); the next `item.md` shows it under `awaywork's plan`.
 - **Anything else** but a plan's contract is kept with the run and reaches [notify](./results.md#notify) as `$AWAYWORK_OUT_DIR`, unread by awaywork. Treat it as untrusted: the model wrote it after reading others' text. It also holds earlier [chain](./config/chains.md#then) steps' files, so check `$AWAYWORK_SKILL` first.

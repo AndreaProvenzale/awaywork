@@ -12,15 +12,15 @@ Who sees the result, and whose thing it lands on:
 
 | Reach | Your PR, issue or task | Someone else's PR |
 | --- | --- | --- |
-| Only you | awaywork: `report` into the morning report, `pending_review` on your own PR (submittable only as a comment). Your hook: a note to yourself, like [ntfy](../examples/ntfy-report.md) | awaywork: `report`, `pending_review`. Your hook: the same note |
-| Visible, nobody asked to look | awaywork: `draft_pr` (default), `push` onto your PR's branch. Your hook: PR labels, a Notion page, a Slack message | awaywork: nothing, it stays private. Your hook: a Notion page, a Slack message |
-| Pings someone | awaywork: `pr`, a ready PR, which asks the code owners. Your hook: reviewers | awaywork: nothing; you submit the pending review. Your hook: a Slack @mention |
+| Only you | Awaywork: `report` into the morning report, `pending_review` on your own PR (submittable only as a comment). Your hook: a note to yourself, like [ntfy](../examples/ntfy-report.md) | Awaywork: `report`, `pending_review`. Your hook: the same note |
+| Visible, nobody asked to look | Awaywork: `draft_pr` (default), `push` onto your PR's branch. Your hook: PR labels, a Notion page, a Slack message | Awaywork: nothing, it stays private. Your hook: a Notion page, a Slack message |
+| Pings someone | Awaywork: `pr`, a ready PR, which asks the code owners. Your hook: reviewers | Awaywork: nothing; you submit the pending review. Your hook: a Slack @mention |
 
-The `deliver` values are in [Delivery](./how-it-works.md#delivery), set per rule in [Queue rules](./config/queue-rules.md). [`trust`](./safety/index.md#trusting-an-author) gives a trusted author's PR your setup and MCP, never a wider reach: its column stays as it is.
+The `deliver` values are in [Delivery](./how-it-works.md#delivery), set per rule in [Queue rules](./config/queue-rules.md). [`trust`](./safety/trust.md#trusting-an-author) gives a trusted author's PR your setup and MCP, never a wider reach: its column stays as it is.
 
 ## Each `deliver`
 
-- **`draft_pr`:** the worker commits and writes `.away/out/pr.md` (first line the title), which later steps keep current. awaywork adds an `Awaywork: <run id>` trailer, pushes the new branch and opens one draft PR into that base. No `pr.md`, no publish. Never into someone else's PR or a fork's: there a chain that could commit is skipped with the reason; a report still works.
+- **`draft_pr`:** the worker commits and writes `.away/out/pr.md` (first line the title), which later steps keep current. Awaywork adds an `Awaywork: <run id>` trailer, pushes the new branch and opens one draft PR into that base. No `pr.md`, no publish. Never into someone else's PR or a fork's: there a chain that could commit is skipped with the reason; a report still works.
 - **`pr`:** a `draft_pr` that opens ready for review, pinging whoever a ready PR pings, code owners included. It stays a draft, saying why, when a step failed, stopped or never ran, it [asked questions](./workflows/questions.md#questions) or said [`continue`](./workflows/questions.md#continue), [`verify`](./config/repos.md#repos-and-instructions) failed, a [loop](./config/chains.md#loops) ended before its `until` held, or a [gate](./workflows/gates.md) fired.
 - **`report`:** no step commits; each writes `.away/out/report.md`, and the chain's reports, joined, go into the morning report.
 - **`pending_review`:** a `report` that also lands on the PR, anyone's or a fork's: the last report and the line comments in `.away/out/review.json` become your pending review at the commit the clone read, seen only by you until you submit it. If GitHub refuses a line comment (one off the diff, say), they all go in the body. When a step failed, stopped or never ran, or GitHub refuses the review (you have one pending there already, say), the report goes alone with the reason.
@@ -76,7 +76,7 @@ There are no built-in integrations. A failure or a run over a minute is logged (
 
 ### Nudge on a wait older than 3 days
 
-A wait in `report.json` carries `since`, when it began, if awaywork can tell. awaywork posts no reminders itself; a `run` hook can:
+A wait in `report.json` carries `since`, when it began, if known. Awaywork posts no reminders itself; a `run` hook can:
 
 ```yaml
 notify:                         # ntfy, waits older than 3 days

@@ -18,7 +18,7 @@ where:
   unresolved_threads: { gte: 2 }    # on a number field: gt, gte, lt, lte; combine for a range
   updated: { older_than: 3d }       # on a date field: older_than, newer_than; m, h, d or w
   title: { matches: '^\[bug\]' }    # on title, description or a text field: case-insensitive regex
-  label: awaywork                # on a list field: contains; GitHub issues must also be assigned to you
+  label: awaywork                   # on a list field: contains; GitHub issues must also be assigned to you
   behind: { gt: 0 }                 # GitHub: your PR's base has commits its branch lacks; see sync
   conflicts: false                  # GitHub: it merges cleanly into its base
   "fields.Priority": High           # an Asana custom field
@@ -70,13 +70,13 @@ GitHub's own:
 | --- | --- | --- |
 | `label` | PRs, issues | Its labels |
 | `author` | PRs, issues | The author's login |
-| `trusted` | PRs, issues | The author is on the repo's [`trust`](../safety/index.md#trusting-an-author) list, by default an owner, member or collaborator, or you |
+| `trusted` | PRs, issues | The author is on the repo's [`trust`](../safety/trust.md#trusting-an-author) list, by default an owner, member or collaborator, or you |
 | `mine` | PRs, issues | A PR you authored, an issue assigned to you |
-| `ours` | PRs | awaywork opened it |
+| `ours` | PRs | Awaywork opened it |
 | `draft` | PRs | It's a draft |
 | `review_requested` | PRs | Your review is requested |
 | `checks` | PRs | `failing`, `pending` or `passing` |
-| `unresolved_threads` | PRs | Those [shown to the agent](../safety/index.md#public-repos) |
+| `unresolved_threads` | PRs | Those [shown to the agent](../safety/trust.md#public-repos) |
 | `my_unresolved_threads` | PRs | Those you started |
 | `files` | PRs | The first 500 paths it touches; test with `matches` |
 | `changed_lines` | PRs | Additions plus deletions |

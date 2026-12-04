@@ -12,7 +12,7 @@ Just want your own CLI in the rotation? A [command provider](../guide/config/pro
 
 Before code, add the provider to [Providers](../providers.md) with each claim tagged **[V]** (vendor docs), **[C]** (community) or **[I]** (inference), and settle these with a real run:
 
-- It runs **headless** with the user's own subscription login, through the vendor's **unmodified binary**. awaywork never calls a backing API with a subscription credential; a provider that only works that way is out.
+- It runs **headless** with the user's own subscription login, through the vendor's **unmodified binary**. Awaywork never calls a backing API with a subscription credential; a provider that only works that way is out.
 - The terms allow unattended use, or at least don't forbid it.
 - Where its quota can be read, and what one unit costs.
 - Where it looks for skills and project instructions.

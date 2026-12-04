@@ -6,7 +6,8 @@ import { type DefaultTheme, defineConfig } from 'vitepress'
 const repo = 'https://github.com/AndreaProvenzale/awaywork'
 const screens = new URL('screens/', import.meta.url)
 const site = 'https://andreaprovenzale.github.io/awaywork/'
-const description = 'A harness that runs your coding agents on your real tasks, under rules you set'
+const description =
+  'A software factory on your own subscription: coding agents on your real tasks, paced and guarded'
 
 const sidebar: DefaultTheme.SidebarItem[] = [
   {
@@ -74,7 +75,9 @@ const sidebar: DefaultTheme.SidebarItem[] = [
     collapsed: true,
     items: [
       { text: 'Overview', link: '/guide/safety/' },
+      { text: 'Network', link: '/guide/safety/network' },
       { text: 'Isolation', link: '/guide/safety/isolation' },
+      { text: 'Trust', link: '/guide/safety/trust' },
       { text: 'What awaywork publishes', link: '/guide/safety/publishes' },
     ],
   },
@@ -82,6 +85,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
     text: 'Examples',
     collapsed: true,
     items: [
+      { text: 'Overview', link: '/examples/' },
       { text: 'A full config', link: '/examples/full-config' },
       { text: 'Morning report on your phone', link: '/examples/ntfy-report' },
       { text: 'A Notion page per plan', link: '/examples/notion-plans' },
@@ -115,13 +119,14 @@ const sidebar: DefaultTheme.SidebarItem[] = [
     items: [
       { text: 'Providers', link: '/providers' },
       { text: 'Sources', link: '/sources' },
+      { text: 'Sandboxes', link: '/sandboxes' },
     ],
   },
 ]
 
 const nav: DefaultTheme.NavItem[] = [
   { text: 'Guide', link: '/guide/getting-started' },
-  { text: 'Examples', link: '/examples/full-config' },
+  { text: 'Examples', link: '/examples/' },
   { text: 'Reference', link: '/reference/cli' },
 ]
 
@@ -182,13 +187,14 @@ export default defineConfig({
         ),
       })),
     )
+    await copyFile(join(srcDir, 'install.md'), join(outDir, 'install.md'))
     const index = pages.map(
       (group) =>
         `## ${group.title}\n\n${group.pages.map((p) => `- [${p.title}](${p.url}): ${p.summary}`).join('\n')}`,
     )
     await writeFile(
       join(outDir, 'llms.txt'),
-      `# awaywork\n\n> ${description}. An open-source CLI that pulls a developer's items from their forge and task tracker (GitHub, Asana, Linear, Jira Cloud), matches them against an ordered queue of rules, and runs the vendors' own agent CLIs (Claude Code, Codex, Cursor) on them headless with the developer's login, pacing their quota. Output is a draft PR from a new branch on GitHub or Bitbucket Cloud, a report, or a question, plan or result on the developer's own item, which can wait for their reply.\n\nEvery page is Markdown at its URL below; llms-full.txt has them all in one file.\n\n${index.join('\n\n')}\n`,
+      `# awaywork\n\n> ${description}. An open-source CLI that pulls a developer's items from their forge and task tracker (GitHub, Asana, Linear, Jira Cloud), matches them against an ordered queue of rules, and runs the vendors' own agent CLIs (Claude Code, Codex, Cursor) on them headless with the developer's login, pacing their quota. Output is a draft PR from a new branch on GitHub or Bitbucket Cloud, a report, or a question, plan or result on the developer's own item, which can wait for their reply.\n\nTo install it, follow ${site}install.md. Every page is Markdown at its URL below; llms-full.txt has them all in one file.\n\n${index.join('\n\n')}\n`,
     )
     const full = pages.flatMap((group) =>
       group.pages.map((p) => `<!-- ${p.url} -->\n\n${body(p.text)}`),

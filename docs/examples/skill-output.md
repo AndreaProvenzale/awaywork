@@ -1,5 +1,6 @@
 ---
 description: A notify hook that reads a file the skill wrote in .away/out/ and labels the issue, treating the file as untrusted.
+aside: false
 ---
 
 # Acting on a skill's own output

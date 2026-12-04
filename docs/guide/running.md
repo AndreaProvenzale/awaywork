@@ -99,7 +99,7 @@ An item goes to the first rule it matches; a later rule that matches it too show
 
 `awaywork plan` says why a unit makes no work this run. Needs you lists the oldest wait first, with how long each has waited (`40m`, `5h`, `5d`):
 
-- **Waiting for review:** it links an open awaywork PR. awaywork doesn't add to work you haven't read.
+- **Waiting for review:** it links an open awaywork PR. Awaywork doesn't add to work you haven't read.
 - **Waiting for your answer:** the item's newest comment is awaywork's [questions](./workflows/questions.md#questions).
 - **Waiting for your approval:** of awaywork's [plan](./workflows/plans.md) on it, or of a report rule's result that [waits](./workflows/posts.md#posts-that-wait).
 - **Unchanged since run `<id>`:** no item changed (`updated`, and for a [`sync`](./config/chains.md#sync) its base's head) since a worker last finished this skill on it, so a review isn't redone every run. A [`continue`](./workflows/questions.md#continue) is exempt.
@@ -114,7 +114,7 @@ Details:
 
 - An awaywork PR matches only rules whose `where` names `ours`, like the default `fix` on threads you left on it. That rule takes the unit even over a better-ranked linked item, and its draft stacks on the awaywork PR.
 - A GitHub issue's draft PR into the default branch says `Closes` it, which links them, so the issue waits with the draft.
-- awaywork's draft whose footer says it goes on there doesn't wait: the unit [continues](./workflows/questions.md#continue) on it.
+- Awaywork's draft whose footer says it goes on there doesn't wait: the unit [continues](./workflows/questions.md#continue) on it.
 - A PR awaywork [pushed onto](./config/chains.md#push) waits while its head is awaywork's push, unless that was a [`sync`](./config/chains.md#sync)'s clean merge.
 - An attempt is one chain, finished when every step that ran was done and no publish left anything behind. A failure, an error, a `unit_minutes` timeout or unpushed commits don't finish it; a plan report then a failed implement is one failure.
 - A finished attempt clears the count; another skill starts a new one. Skipped, dry-run and aborted units don't count, nor do stops the item didn't or may not have caused (quota, session limit, window end, a watchdog stop for low memory or disk). Attempts live in `~/.local/state/awaywork/attempts.json`.

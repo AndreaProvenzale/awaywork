@@ -4,7 +4,7 @@ description: How a run works, from items to units, the queue of rules, the quota
 
 # How it works
 
-A run collects items from your sources, gives each the skill of the first queue rule it matches, groups them into one unit per feature, and hands each unit to a worker while the quota allows. awaywork then publishes what the worker left and writes the morning report.
+A run collects items from your sources, gives each the skill of the first queue rule it matches, groups them into one unit per feature, and hands each unit to a worker while the quota allows. Then it publishes what the worker left and writes the morning report.
 
 ```mermaid
 flowchart TD
@@ -30,7 +30,7 @@ flowchart TD
   publish --> report
 ```
 
-awaywork itself is plain code, and `awaywork plan` shows what it would do before a run. Only workers call a model: each step, and the optional [gate judges](./workflows/gates.md#judges) and [`sync`](./config/chains.md#conflicts) conflict resolution, all run in the unit's clone. The one exception is the quota probe in `plan`, `run` and `doctor`: one Haiku turn for Claude; Codex reads its quota without one.
+Awaywork itself is plain code, and `awaywork plan` shows what it would do before a run. Only workers call a model: each step, and the optional [gate judges](./workflows/gates.md#judges) and [`sync`](./config/chains.md#conflicts) conflict resolution, all run in the unit's clone. The one exception is the quota probe in `plan`, `run` and `doctor`: one Haiku turn for Claude; Codex reads its quota without one.
 
 ## Items
 
@@ -96,7 +96,9 @@ A worker stops once its provider is past the ceiling, or past the session limit 
 
 Claude reports quota during the run, so it stops mid-unit; Codex is read after each unit, so it stops between units. A provider whose quota can't be read, like Cursor, gets a fixed `fallback` of units and turns per run. `plan` says which limit a run started now gets; the keys are in [Providers and budget](./config/providers.md#windows-limits-and-budget).
 
-A model can also have its own weekly limit beside the one every model counts, like Fable's, and likely Mythos's, on some Claude plans. The probe can't read it, so a worker on that model reads it from its first reply. Its ceiling is the run's without `per_run`; a worker that reaches it stops, and the run passes that model over from then on: a step with a [second model](./config/queue-rules.md#retry-on-the-next-model) goes on there, one without skips that provider. The report shows each such window's last reading.
+Some Claude plans give a model a weekly limit of its own, like Fable's. The probe can't read it, so a worker on that model reads it from its first reply, against the run's ceiling without the `per_run` term. One that reaches it stops, and the run passes that model over from then on: a step with a [second model](./config/queue-rules.md#retry-on-the-next-model) goes on there, one without skips that provider. The report shows each such window's last reading.
+
+The other budget is your attention. A unit [waits](#skipped-units) while its PR, question or plan waits on you, [`units_max_open`](./config/queue-rules.md#open-units) caps what's open at once, so a week away isn't a week of drafts, and `awaywork pause --until` holds the schedule for a holiday ([Why a unit waits](./running.md#why-a-unit-waits)).
 
 **Routing:** a unit goes to the first provider under its ceiling, in the rule's `provider` list, else the global `providers` order. When one fills up, the next unit goes to the next.
 
@@ -123,4 +125,4 @@ A rule's `deliver` says what its unit leaves. The opt-in ones are never a skill'
 | `plan` | A plan posted on your item, waiting for your approval. Opt-in |
 | `push` | Commits fast-forwarded onto your own PR. Opt-in |
 
-The worker never pushes or posts. It commits, and writes what it wants published to `.away/out/`: `pr.md` for a PR, `report.md` for a report. awaywork does the rest. A skill commits unless it reports, as `review` and `plan` do, and a chain that committed nothing reports. What each value does, and when a `pr` stays a draft, is in [Each `deliver`](./results.md#each-deliver).
+The worker never pushes or posts. It commits, and writes what it wants published to `.away/out/`: `pr.md` for a PR, `report.md` for a report. Awaywork does the rest. A skill commits unless it reports, as `review` and `plan` do, and a chain that committed nothing reports. What each value does, and when a `pr` stays a draft, is in [Each `deliver`](./results.md#each-deliver).

@@ -106,7 +106,7 @@ Every `watch.every` (5 minutes), the daemon polls the sources its [`run: soon`](
 
 Details:
 
-- awaywork's own questions comment isn't a change, nor is anything a run already took: a failed unit waits for the item to change, or the next window. One its run never attempted (no quota, sat out a present run, stopped) is due again an hour later, or at the first poll after a restart.
+- Awaywork's own questions comment isn't a change, nor is anything a run already took: a failed unit waits for the item to change, or the next window. One its run never attempted (no quota, sat out a present run, stopped) is due again an hour later, or at the first poll after a restart.
 - A clock-driven job, Mondays at 09:00, is a [routine](../config/sources.md#routines), which a soon rule starts at the first poll after.
 - Each poll that finds units makes one run, with its own run dir, report and `per_run` share. One that finds nothing writes nothing (one line with `debug`).
 - Outside a window a soon run is present: workers stop at `present_session_max` and providers without a quota reading sit out. Inside one it's away and ends with the window.
