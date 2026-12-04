@@ -1,5 +1,6 @@
 ---
 description: A thread host script keeping one Markdown file per card, in a folder only you write to.
+aside: false
 ---
 
 # A folder of Markdown files as threads

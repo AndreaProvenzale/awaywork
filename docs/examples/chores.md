@@ -1,5 +1,6 @@
 ---
 description: A custom source that hands out work with no tracker item, one item per chore and repo.
+aside: false
 ---
 
 # Chores

@@ -1,5 +1,6 @@
 ---
 description: A rule for low-risk work whose PRs open ready unless a gate fires, and a GitHub workflow of your own that turns on auto-merge for them.
+aside: false
 ---
 
 # Auto-merge low-risk PRs

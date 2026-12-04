@@ -6,15 +6,17 @@ description: Ask a coding agent what awaywork did and why, and let it write your
 
 Let your coding agent write your `where` clauses, field names and your tracker's spelling of `In Progress` included: the `away` skill asks what you want offloaded, tries its rules on your real PRs, issues and tasks, shows what each would take tonight, and writes only what you say yes to.
 
-In Claude Code the plugin adds a pane beside the chat too: see [`/away` in Claude Code](./away.md).
+To install it, paste the prompt from [Getting started](./getting-started.md#with-your-agent): it points your agent at [`install.md`](../install.md). In Claude Code the plugin adds a pane beside the chat too: see [`/away` in Claude Code](./away.md).
 
 ## Codex and friends
 
-The same skill ships in the npm package, in `plugin/skills/away/`, in the [Agent Skills](https://agentskills.io) format. Codex reads the Claude Code marketplace too:
+The same skill ships in the npm package, in `plugin/skills/away/`, in the [Agent Skills](https://agentskills.io) format. Codex reads the Claude Code marketplace too. By hand:
 
 ```sh
+npm i -g awaywork             # the skill runs the CLI
 codex plugin marketplace add AndreaProvenzale/awaywork
 codex plugin add awaywork@awaywork
+codex "Use awaywork:away to set up awaywork"
 ```
 
 It shows up in Codex's skill list as `awaywork:away`; ask Codex to use it by name. Its longer routes, `setup.md`, `queue.md`, `suggest.md` and `prune.md`, sit beside its `SKILL.md` and are read only when a route needs one.
@@ -28,26 +30,13 @@ ln -s "$(npm root -g)/awaywork/plugin/skills/away" ~/.agents/skills/away
 
 No skills support? Tell the agent to read `away/SKILL.md` and follow it.
 
-## Prompt to paste
-
-For a setup from scratch, before there's a config:
-
-```text
-Set up awaywork (https://andreaprovenzale.github.io/awaywork/llms.txt)
-for me. Read the docs first. Find which of claude, codex and agent
-(Cursor) I have installed and logged in, and which GitHub repos I work on (gh). Ask me
-which repos and which Asana workspace to include and how much quota a
-run may use, then write the config, validate it and show me the plan.
-If a source needs a token, tell me to run awaywork secret <NAME>
-instead of asking me for it. Don't start a run or install a schedule until I say so.
-```
-
 ## For agents
 
 Machine-readable docs:
 
 | URL | What |
 | --- | --- |
+| [`install.md`](https://andreaprovenzale.github.io/awaywork/install.md) | Installing the CLI and the skill, then handing the setup to the skill |
 | [`llms.txt`](https://andreaprovenzale.github.io/awaywork/llms.txt) | Index of every page, as Markdown links |
 | [`llms-full.txt`](https://andreaprovenzale.github.io/awaywork/llms-full.txt) | All pages in one file |
 | `<page>.md` | Any page as Markdown, e.g. [`guide/configuration.md`](https://andreaprovenzale.github.io/awaywork/guide/configuration.md) |
@@ -58,6 +47,8 @@ Machine-readable docs:
 | [`suggest.md`](https://github.com/AndreaProvenzale/awaywork/blob/main/plugin/skills/away/suggest.md) | Candidate rules from the user's own sessions and PRs, asked for every run |
 
 ### Setting up
+
+With the skill, follow [`install.md`](../install.md) and let the skill do the setup. Without it:
 
 1. `npm install -g awaywork`; check `claude --version`, `codex --version`, `agent --version` (Cursor, which also needs `CURSOR_API_KEY` in the env file), `gh auth status`.
 2. `awaywork init --yes` writes `~/.config/awaywork/config.yml` without a terminal: the installed providers, `github` when `gh` is logged in (repos `<login>/*`), its default rules for those sources and a 01:00-07:00 window. It won't replace a config without `--force`.

@@ -7,115 +7,109 @@
 
 **You're away, your agents work**
 
-> Run your coding agents on your real tasks, under rules you set. It paces your quota and brings you only the decisions that matter.
+> A software factory on your own subscription, under rules you set. It turns unused tokens into finished work, and leaves you only the decisions.
 
-You log off with red CI, 11 PR comments and a QA ticket that just says "broken on Safari"; your agents pick them up.
+You built the inner loop: skills, lint rules, hooks, tests that fail for the right reason. Awaywork is the outer loop that runs it while you're away: it picks up red CI, review requests and sprint cards, runs Claude Code, Codex and friends headless on each, and brings back a [deliverable](https://andreaprovenzale.github.io/awaywork/guide/how-it-works#delivery) you decide on.
 
-Awaywork is a CLI. It pulls items from your forge and task tracker, and rules you write pick what runs and with which skill. The vendors' stock agent CLIs do the work headless, with your login. You get draft PRs, reports and questions on your own items, and you decide at the points that matter: what it reaches, whose PRs it trusts, approving a plan, answering a question, settling what a gate flagged, merging.
+Every stage is yours, in one YAML file:
 
-```mermaid
-flowchart LR
-  subgraph awaywork["awaywork: plain code"]
-    direction TB
-    pick["collect items, match rules,<br/>budget the quota"]
-    publish["push a branch, open the PR,<br/>post on your item"]
-  end
-  pick -- dispatch --> worker["worker: your agent CLI<br/>in a clone, no forge token"]
-  worker -- commits --> publish
+- **What runs:** [rules](docs/guide/config/queue-rules.md) map items to [skills](docs/guide/skills.md), built in or your own, with a [provider and model](docs/guide/config/providers.md) per rule or step.
+- **What it reaches:** [isolation](docs/guide/safety/isolation.md), [network](docs/guide/safety/network.md), [MCP servers](docs/guide/config/mcp.md) and [whose PRs it trusts](docs/guide/safety/trust.md), each closed until you open it.
+- **What checks it:** [loops](docs/guide/config/chains.md#loops) until tests pass or the reviewer approves, [gates](docs/guide/workflows/gates.md) that hold a risky change for you, and [proving](docs/guide/workflows/proving.md) against your running app.
+- **Where it lands:** a [PR, a push onto yours, a pending review, a report](docs/guide/results.md), or a [plan](docs/guide/workflows/plans.md) that waits for your approve.
+- **When it runs:** in your windows, within a [quota ceiling](docs/guide/how-it-works.md#budget), on [your machine, GitHub Actions or your own server](docs/guide/scheduling/index.md).
+
+```yaml
+queue:
+  - skill: implement
+    where: { type: issue, label: awaywork }
+    deliver: pr
+    serve: true # the repo's app, running, for screenshots
+    network: [registry.npmjs.org] # the only external domain it can reach
+    then:
+      - loop: [{ skill: review, provider: codex }, fix]
+        until: { command: pnpm test, verdict: approve }
+        max: 3
+    gates:
+      schema: { changed: ["**/migrations/**"] } # fires: a draft with a decision card
 ```
+
+The limits live in code, not in the prompt: the agent holds no write token, and awaywork does every write, where the config says.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://andreaprovenzale.github.io/awaywork/brand/hero-dark.svg">
+  <img src="https://andreaprovenzale.github.io/awaywork/brand/hero.svg" alt="awaywork takes items from GitHub, Linear, Jira and Asana, runs Claude Code, Codex or Cursor on each under your rules, and leaves PRs and decisions for you; it runs on your machine, GitHub Actions or your server" width="100%">
+</picture>
 
 ## Quick start
 
+Paste this to your coding agent:
+
+```text
+Install awaywork for me, following
+https://andreaprovenzale.github.io/awaywork/install.md
+```
+
+It installs the CLI and the [`/away` skill](docs/guide/away.md), then gives you the line that starts the setup in a fresh session. Or from your shell, where `init` installs the plugin and opens Claude Code on `/away`:
+
 ```sh
-npm i -g awaywork
-awaywork init                 # opens Claude Code on /away, which sets it up with you
+npm i -g awaywork && awaywork init
+```
+
+`/away` looks around, asks in rounds of questions and writes the config only on your yes. It never sees a token, and widening what a rule reaches gets its own question. Then:
+
+```sh
 awaywork plan                 # a dry look at the next run; only a tiny quota probe
 awaywork run --unit <item>    # one item for real
 awaywork report               # what a run left: ⏎ reads a unit, o opens its PR
 awaywork schedule install     # asks: this machine (launchd, systemd or cron), GitHub Actions or a container
 ```
 
-No Claude Code? Codex gets the same skill through [its plugin](docs/guide/agents.md#codex-and-friends) and other agents from the package, and `awaywork init --yes` writes the detected defaults without asking, for a container or CI. Or [write the config by hand](docs/guide/getting-started.md#configure): a few lines of YAML.
-
 ![awaywork plan loading its steps and showing the next run's units, then awaywork report on the night's run: a review report opened and a draft PR's diff](https://andreaprovenzale.github.io/awaywork/demo/quickstart.gif)
 
-## What it can do
+## Trust
 
-| Capability | What you get |
-| --- | --- |
-| [Rules](docs/guide/how-it-works.md#the-queue) | An ordered list: each item takes the first rule it matches. With none, nothing runs |
-| [Skills](docs/guide/skills.md) | Plain Markdown: `fix`, `implement`, `review`, `plan` and more built in. Eject one or write your own |
-| [Chains and loops](docs/guide/config/chains.md) | More steps after a rule's skill, in the same clone: conditions, review-and-fix loops, pushing onto your PR |
-| [Plans](docs/guide/workflows/plans.md) | A feature split into tasks on your card. Once you approve, they run as PRs or reports, across repos too |
-| [Gates](docs/guide/workflows/gates.md) | A glob, a script or a judge spots a change that wants a human and puts a decision card on top of the PR or post |
-| [Network](docs/guide/safety/network.md) | Hosts the agent may reach, none by default |
-| [Trust](docs/guide/safety/trust.md#trusting-an-author) | Whose PRs get your setup and MCP, collaborators by default. Anyone else's is data |
-| [Posts that wait](docs/guide/workflows/posts.md#posts-that-wait) | A result lands on your item and waits; your approve hands the item to the next rule |
-| [Threads](docs/guide/workflows/posts.md#threads) | A card that can't take awaywork's posts gets a GitHub issue for them, assigned to you, or a page on a host of your own |
-| [Store](docs/guide/workflows/store.md) | Files a post pins go wherever your command puts them, and the next unit gets them back |
-| [Results](docs/guide/results.md) and [notify hooks](docs/guide/results.md#notify) | How far each rule's result reaches, and your own command for Notion, Slack and the like |
-| [`/away` pane](docs/guide/away.md#the-pane) | Beside the chat in Claude Code: what needs you and what ran, with keys to skip, approve or start an item |
-| [Quota pacing](docs/guide/how-it-works.md#budget) | A ceiling per run spreads your quota over its window and keeps a reserve. Agents whose quota can't be read get fixed caps |
+It assumes the model will get fooled. What it reaches is closed until you open it; what it writes never moves, whatever the config says.
 
-## Guardrails
+**Yours to open:** the rules, and what `deliver`, `network`, `trust`, `mcp` and `isolation` allow. Each starts at its narrowest, except `isolation` on your machine: the agent runs as you until you pick `user` or `container`.
 
-Settings you control, and rules that never move, whatever the config says.
+**Never moves**
 
-### Yours to set
-
-- **Rules** pick what runs. With none, nothing does.
-- **`deliver`**: a draft PR from a new branch by default, or a ready PR, a push onto your own PR or your pending review.
-- **`network`**: the hosts the agent's shell may reach, none by default.
-- **`trust`**: whose PRs get your setup and MCP, `collaborators` by default. Anyone else's PR is data.
-- **`isolation`**: with `none`, the default on your machine, the agent runs as you and reads what you can. `user` and `container` keep your files out of reach; hosted runners and awaywork's image always use `user`.
-- **`mcp`**: the servers, and their secrets, a rule's units get. None by default.
-
-### Never moves
-
-- **The agent holds no write token.** Only its own login reaches it, plus the secrets of any MCP servers a rule names: no forge token, no other agent's login. PR diffs, threads and CI logs are prefetched into files, and awaywork does every write, where the config says.
-- **It pushes only branches that didn't exist** (`away/<key>` unless configured), unless a rule opts in to fast-forwarding your own PR's branch (`deliver: push`), or it fast-forwards its own draft, while the draft's head is still the one it left, to continue work it started.
+- **The agent holds no write token,** only its own login and a rule's MCP secrets. Awaywork does every write, where the config says, and refuses one that holds a secret it knows.
+- **It pushes only branches that didn't exist** (`away/<key>`), unless a rule opts in to fast-forwarding your own PR (`deliver: push`), or it continues its own draft while the head is still the one it left.
 - **It never force-pushes, merges or approves,** touches someone else's branch, or comments on someone's behalf.
-- **It writes to a tracker only on items a rule matched as yours,** at a destination the config names, its comments signed `— awaywork`: a step's questions, a rule's plan or a unit's result. Your reply there runs it again. A rule can opt in to moving your item once its work is published (`on_done`).
-- **It opens a new issue or page only as a rule's thread,** one per item a rule matched as yours, assigned to you, at the host the config names, and closes only its own threads.
-- **Files go only in the store the config names.**
-- **A review stays yours.** With `deliver: pending_review` it's your pending review, which only you see until you submit it.
-- **It runs the vendor's own binary with your login.** It never calls the backing API with a subscription credential, and never stores or proxies someone else's.
-- **A watchdog cleans up** after every worker and kills units that eat all the RAM or disk.
+- **It writes only on items a rule matched as yours,** signed `— awaywork`, at the destinations the config names: comments, its own threads, the store.
+- **It runs the vendor's own binary with your login,** never the backing API with a subscription credential, never someone else's login.
 
 More in [Safety](docs/guide/safety/index.md).
 
+## Proof
+
+Nothing lands without saying what it checked.
+
+- **Every result says** what was checked, how, and what couldn't be: in the PR body, the report and the post on your item.
+- **[Gates](docs/guide/workflows/gates.md)**: a glob, a script or a judge spots a change that wants a human (a migration, a new route, a bumped dependency) and puts a decision card on top. They fail closed.
+- **[Proving a change](docs/guide/workflows/proving.md)**: a skill of your own runs it against the card's acceptance criteria and leaves the screenshots, and gates check what it left.
+
+## Pace
+
+Two budgets: your quota and your attention.
+
+- **[Quota](docs/guide/how-it-works.md#budget)**: a ceiling per run spreads it evenly over its window and keeps a reserve. A run while you're around stops earlier on the 5 h session, so yours still work. Agents whose quota can't be read get fixed caps.
+- **[Your review time](docs/guide/how-it-works.md#skipped-units)**: it doesn't add to work you haven't read. A unit waits while its PR, question or plan waits on you, and `units_max_open` caps what's open at once, so a week away isn't a week of drafts.
+- **[Your calendar](docs/guide/running.md#why-a-unit-waits)**: it runs in the windows you set, and `awaywork pause --until` holds it for a holiday.
+
 ## Supported
 
-| Agents | Sources | Runs on |
-| --- | --- | --- |
-| Claude Code, Cursor (with a `CURSOR_API_KEY`, even locally), Codex (experimental, not on GitHub-hosted runners) | GitHub, Asana, Linear, Jira Cloud | launchd, systemd, cron, GitHub Actions, Docker |
+- **[Agents](docs/guide/config/providers.md#providers):** Claude Code, Cursor, Codex (experimental).
+- **[Sources](docs/guide/config/sources.md):** GitHub, Bitbucket Cloud, Asana, Linear, Jira Cloud.
+- **[Runs on](docs/guide/scheduling/index.md):** launchd, systemd, cron, GitHub Actions, Docker.
 
-More agents and task trackers are on the way, or bring your own: [add a provider](docs/extend/providers.md), [add a source](docs/extend/sources.md), or point a [custom source](docs/guide/config/custom-sources.md) at any script that prints JSON. Needs Node 22+, `git`, and `gh auth login`, or `twg` and an SSH key for [Bitbucket Cloud](docs/guide/config/sources.md#bitbucket-and-jira).
+Needs Node 22+, `git`, and `gh auth login`, or `twg` and an SSH key for [Bitbucket Cloud](docs/guide/config/sources.md#bitbucket-and-jira). Bring your own [provider](docs/extend/providers.md), [source](docs/extend/sources.md), or a [custom source](docs/guide/config/custom-sources.md): any script that prints JSON.
 
 ## Docs
 
-The site: https://andreaprovenzale.github.io/awaywork/. Setting it up with an agent? Point it at [`llms.txt`](https://andreaprovenzale.github.io/awaywork/llms.txt).
-
-| Page |  |
-| --- | --- |
-| [Getting started](docs/guide/getting-started.md) | Install, first plan, first unit, first schedule |
-| [How it works](docs/guide/how-it-works.md) | Items, the queue, units, budget, routing, the worker, delivery |
-| [`/away` in Claude Code](docs/guide/away.md) | The plugin: setup in rounds of questions, the pane beside the chat and its keys |
-| [Plan, run, report](docs/guide/running.md) | Reading the plan, running one unit, the morning report |
-| [Configuration](docs/guide/config/index.md) | The config file by example. The schema holds across minor releases, [experimental keys aside](docs/guide/config/index.md#stability) |
-| [Workflows](docs/guide/workflows/index.md) | Questions, drafts that continue, gates, plans, posts that wait, threads, the store |
-| [Chains](docs/guide/config/chains.md) | More steps after a rule's skill: loops, conditions, stacked PRs, pushing onto your PR |
-| [Where results go](docs/guide/results.md) | Who sees what, and notify hooks for Notion, Slack and the like |
-| [Custom sources](docs/guide/config/custom-sources.md) | Any task tracker, through a command that prints your items as JSON |
-| [Skills](docs/guide/skills.md) | Built-ins, ejecting, writing your own |
-| [Scheduling](docs/guide/scheduling/index.md) | launchd, systemd, cron, GitHub Actions, a container |
-| [Safety](docs/guide/safety/index.md) | Guardrails and vendor terms |
-| [With an AI agent](docs/guide/agents.md) | The skill for Codex and friends, a prompt to paste, and the machine-readable docs and commands |
-| [Suggested rules](docs/guide/suggest.md) | Rules, routines and `AGENTS.md` lines from your own sessions and PRs |
-| [CLI reference](docs/reference/cli.md) | Every command |
-| [Config reference](docs/reference/config.md) | Every key with its type and default |
-| [Adding a provider](docs/extend/providers.md), [a source](docs/extend/sources.md) | Contributing adapters |
-| Research: [providers](docs/providers.md), [sources](docs/sources.md) | What each vendor and tracker allows, with evidence |
+On [the site](https://andreaprovenzale.github.io/awaywork/): start with [Getting started](docs/guide/getting-started.md) and [How it works](docs/guide/how-it-works.md); every command and key is in the [CLI](docs/reference/cli.md) and [config](docs/reference/config.md) reference. Agents read [`llms.txt`](https://andreaprovenzale.github.io/awaywork/llms.txt). What each vendor and tracker allows, with evidence: [providers](docs/providers.md), [sources](docs/sources.md).
 
 ## License
 

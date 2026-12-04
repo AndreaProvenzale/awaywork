@@ -1,5 +1,5 @@
 ---
-description: Install awaywork, write a config, preview the next run with plan, run one unit, then put it on a schedule.
+description: Install awaywork with your coding agent or by hand, write a config, preview the next run with plan, run one unit, then put it on a schedule.
 ---
 
 # Getting started
@@ -21,14 +21,32 @@ description: Install awaywork, write a config, preview the next run with plan, r
   - Anything else, an internal board, Sentry errors, a list of chores: a command, in any language, that prints your items as JSON ([Custom sources](./config/custom-sources.md)).
   - No tracker at all: [routines](./config/sources.md#routines) make items from the clock.
 
-## Install
+## With your agent
+
+Paste this to Claude Code, Codex or any coding agent:
+
+```text
+Install awaywork for me, following
+https://andreaprovenzale.github.io/awaywork/install.md
+```
+
+[That page](../install.md) has it check the requirements, install the CLI and the [`/away` skill](./away.md) for the agent it runs in, then stop with the line that starts the setup in a fresh session, where the skill is loaded:
+
+- Claude Code: `/exit`, then `claude "/away set up awaywork"`.
+- Codex: `codex "Use awaywork:away to set up awaywork"`.
+
+`/away` then sets awaywork up with you in a few rounds of questions, and writes the config only on your yes. Then go on from [Preview the next run](#preview-the-next-run).
+
+## By hand
+
+### Install
 
 ```sh
 npm install -g awaywork
 awaywork --help
 ```
 
-## Configure
+### Configure
 
 ```sh
 awaywork init
@@ -49,11 +67,7 @@ $ awaywork init
 
 Say no and that one session loads the plugin from the npm package instead (`--plugin-dir`), nothing installed. The setup in full, and the pane `/away` opens once there's a config, are in [`/away` in Claude Code](./away.md). Run `init` again with a config there and `/away` tells you where it stands and what you could change.
 
-No Claude Code? `init` says what to do instead:
-
-- Codex gets the same plugin: see [Codex and friends](./agents.md#codex-and-friends).
-- Any agent that loads skills can take them from the package.
-- `awaywork init --yes` asks nothing and writes the detected defaults, for a container or CI.
+No Claude Code? Paste the [prompt above](#with-your-agent) to Codex or another agent, or run `awaywork init --yes`, which asks nothing and writes the detected defaults, for a container or CI.
 
 Or write a minimal config by hand:
 

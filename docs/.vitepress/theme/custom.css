@@ -11,3 +11,66 @@
 .dark .vp-code span[style*="--shiki-dark-bg"] {
   background-color: var(--shiki-dark-bg);
 }
+
+/* A list in <div class="cards"> shows as a grid of cards, each link stretched over its card. */
+.vp-doc .cards ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(256px, 1fr));
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+}
+.vp-doc .cards li {
+  position: relative;
+  margin: 0;
+  padding: 16px 20px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  background-color: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-2);
+  font-size: 14px;
+  line-height: 22px;
+  transition: border-color 0.25s;
+}
+.vp-doc .cards li:hover {
+  border-color: var(--vp-c-brand-1);
+}
+.vp-doc .cards li a {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--vp-c-text-1);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.vp-doc .cards li a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.home-diagram {
+  padding: 0 24px 48px;
+  overflow-x: auto;
+}
+
+.home-diagram .VPImage {
+  display: block;
+  width: 100%;
+  min-width: 720px;
+  max-width: 1152px;
+  height: auto;
+  margin: 0 auto;
+}
+
+@media (min-width: 640px) {
+  .home-diagram {
+    padding: 0 48px 56px;
+  }
+}
+
+@media (min-width: 960px) {
+  .home-diagram {
+    padding: 0 64px 64px;
+  }
+}

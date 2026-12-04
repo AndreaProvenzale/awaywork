@@ -10,7 +10,7 @@ Where to find what:
 
 - [Editing safely](#editing-safely): validate, preview.
 - [Stability](#stability): what stays valid across releases.
-- [A full example](../../examples/full-config.md): most keys in one file.
+- [A full example](../../examples/full-config.md): every top-level key and the main rule shapes.
 - [A base config](#a-base-config): share settings with `extends`.
 - [Windows, limits and budget](./providers.md#windows-limits-and-budget): when runs start, how much one does.
 - [Providers](./providers.md#providers): agents, their settings and logins, your own CLI.

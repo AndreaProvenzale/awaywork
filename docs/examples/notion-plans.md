@@ -1,5 +1,6 @@
 ---
 description: A notify hook that writes each plan step's report to a Notion page, and why a hook beats an MCP server here.
+aside: false
 ---
 
 # A Notion page per plan
