@@ -9,37 +9,37 @@
 
 > A software factory on your own subscription, under rules you set. It turns unused tokens into finished work, and leaves you only the decisions.
 
-You built the inner loop: skills, lint rules, hooks, tests that fail for the right reason. Awaywork is the outer loop that runs it while you're away: it picks up red CI, review requests and sprint cards, runs Claude Code, Codex and friends headless on each, and brings back a [deliverable](https://andreaprovenzale.github.io/awaywork/guide/how-it-works#delivery) you decide on.
+You built the inner loop: skills, lint rules, hooks, tests that fail for the right reason. Awaywork is the outer loop that runs it while you're away: it picks up red CI, review requests and sprint cards, runs Claude Code, Codex and friends headless on each, and brings back a [deliverable](docs/guide/how-it-works.md#delivery) you decide on.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://andreaprovenzale.github.io/awaywork/brand/hero-dark.svg">
+  <img src="https://andreaprovenzale.github.io/awaywork/brand/hero.svg" alt="awaywork takes items from your tracker, runs Claude Code, Codex or Cursor on each under your rules, and leaves PRs and decisions for you; it runs on your machine, GitHub Actions or a VPS" width="100%">
+</picture>
 
 Every stage is yours, in one YAML file:
 
 - **What runs:** [rules](docs/guide/config/queue-rules.md) map items to [skills](docs/guide/skills.md), built in or your own, with a [provider and model](docs/guide/config/providers.md) per rule or step.
 - **What it reaches:** [isolation](docs/guide/safety/isolation.md), [network](docs/guide/safety/network.md), [MCP servers](docs/guide/config/mcp.md) and [whose PRs it trusts](docs/guide/safety/trust.md), each closed until you open it.
 - **What checks it:** [loops](docs/guide/config/chains.md#loops) until tests pass or the reviewer approves, [gates](docs/guide/workflows/gates.md) that hold a risky change for you, and [proving](docs/guide/workflows/proving.md) against your running app.
-- **Where it lands:** a [PR, a push onto yours, a pending review, a report](docs/guide/results.md), or a [plan](docs/guide/workflows/plans.md) that waits for your approve.
+- **Where it lands:** a [PR, a push onto yours, a pending review, a report](docs/guide/results.md), or a [plan](docs/guide/workflows/plans.md) that waits for your approval.
 - **When it runs:** in your windows, within a [quota ceiling](docs/guide/how-it-works.md#budget), on [your machine, GitHub Actions or your own server](docs/guide/scheduling/index.md).
+
+Example rule: Claude implements a labelled issue, Codex reviews until tests pass, and migrations wait for you.
 
 ```yaml
 queue:
   - skill: implement
-    where: { type: issue, label: awaywork }
+    where: { type: issue, label: awaywork } # your issues labelled awaywork
     deliver: pr
-    serve: true # the repo's app, running, for screenshots
-    network: [registry.npmjs.org] # the only external domain it can reach
+    serve: true # starts the repo's app for the agent to try
+    network: [registry.npmjs.org] # the only host its shell can reach
     then:
-      - loop: [{ skill: review, provider: codex }, fix]
-        until: { command: pnpm test, verdict: approve }
+      - loop: [{ skill: review, provider: codex }, fix] # Codex reviews, Claude fixes
+        until: { command: pnpm test, verdict: approve } # tests pass and Codex approves
         max: 3
     gates:
-      schema: { changed: ["**/migrations/**"] } # fires: a draft with a decision card
+      migrations: { changed: ["**/migrations/**"] } # touching one: a draft PR with a decision card
 ```
-
-The limits live in code, not in the prompt: the agent holds no write token, and awaywork does every write, where the config says.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://andreaprovenzale.github.io/awaywork/brand/hero-dark.svg">
-  <img src="https://andreaprovenzale.github.io/awaywork/brand/hero.svg" alt="awaywork takes items from GitHub, Linear, Jira and Asana, runs Claude Code, Codex or Cursor on each under your rules, and leaves PRs and decisions for you; it runs on your machine, GitHub Actions or your server" width="100%">
-</picture>
 
 ## Quick start
 
@@ -73,21 +73,21 @@ It assumes the model will get fooled. What it reaches is closed until you open i
 
 **Yours to open:** the rules, and what `deliver`, `network`, `trust`, `mcp` and `isolation` allow. Each starts at its narrowest, except `isolation` on your machine: the agent runs as you until you pick `user` or `container`.
 
-**Never moves**
+**Never moves:**
 
 - **The agent holds no write token,** only its own login and a rule's MCP secrets. Awaywork does every write, where the config says, and refuses one that holds a secret it knows.
 - **It pushes only branches that didn't exist** (`away/<key>`), unless a rule opts in to fast-forwarding your own PR (`deliver: push`), or it continues its own draft while the head is still the one it left.
 - **It never force-pushes, merges or approves,** touches someone else's branch, or comments on someone's behalf.
-- **It writes only on items a rule matched as yours,** signed `— awaywork`, at the destinations the config names: comments, its own threads, the store.
+- **It writes to a tracker only on items a rule matched as yours,** signed `— awaywork`, at a destination the config names: comments and its own threads. Files go only in the store the config names.
 - **It runs the vendor's own binary with your login,** never the backing API with a subscription credential, never someone else's login.
 
 More in [Safety](docs/guide/safety/index.md).
 
 ## Proof
 
-Nothing lands without saying what it checked.
+Every result is told to state what it checked.
 
-- **Every result says** what was checked, how, and what couldn't be: in the PR body, the report and the post on your item.
+- **Each worker states** the commands it ran, their result and what it couldn't verify: in the PR body, the report and the post on your item.
 - **[Gates](docs/guide/workflows/gates.md)**: a glob, a script or a judge spots a change that wants a human (a migration, a new route, a bumped dependency) and puts a decision card on top. They fail closed.
 - **[Proving a change](docs/guide/workflows/proving.md)**: a skill of your own runs it against the card's acceptance criteria and leaves the screenshots, and gates check what it left.
 
@@ -96,12 +96,12 @@ Nothing lands without saying what it checked.
 Two budgets: your quota and your attention.
 
 - **[Quota](docs/guide/how-it-works.md#budget)**: a ceiling per run spreads it evenly over its window and keeps a reserve. A run while you're around stops earlier on the 5 h session, so yours still work. Agents whose quota can't be read get fixed caps.
-- **[Your review time](docs/guide/how-it-works.md#skipped-units)**: it doesn't add to work you haven't read. A unit waits while its PR, question or plan waits on you, and `units_max_open` caps what's open at once, so a week away isn't a week of drafts.
+- **[Your review time](docs/guide/how-it-works.md#skipped-units)**: it doesn't add to work you haven't read. A unit (one item, or a few about the same feature) waits while its PR, question or plan waits on you, and `units_max_open` caps what's open at once, so a week away isn't a week of drafts.
 - **[Your calendar](docs/guide/running.md#why-a-unit-waits)**: it runs in the windows you set, and `awaywork pause --until` holds it for a holiday.
 
 ## Supported
 
-- **[Agents](docs/guide/config/providers.md#providers):** Claude Code, Cursor, Codex (experimental).
+- **[Agents](docs/guide/config/providers.md#providers):** Claude Code, Cursor (with a `CURSOR_API_KEY`, even locally), Codex (experimental, not on GitHub-hosted runners).
 - **[Sources](docs/guide/config/sources.md):** GitHub, Bitbucket Cloud, Asana, Linear, Jira Cloud.
 - **[Runs on](docs/guide/scheduling/index.md):** launchd, systemd, cron, GitHub Actions, Docker.
 

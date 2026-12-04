@@ -9,7 +9,7 @@ One YAML file, `~/.config/awaywork/config.yml` by default; `--config <path>` or 
 Where to find what:
 
 - [Editing safely](#editing-safely): validate, preview.
-- [Stability](#stability): what stays valid across releases.
+- [Stability](#stability): what happens when a key changes.
 - [A full example](../../examples/full-config.md): every top-level key and the main rule shapes.
 - [A base config](#a-base-config): share settings with `extends`.
 - [Windows, limits and budget](./providers.md#windows-limits-and-budget): when runs start, how much one does.
@@ -46,7 +46,7 @@ For autocompletion in editors with the YAML language server, start the file with
 
 ## Stability
 
-From 0.1.0-rc.1, a config valid on one minor release stays valid on the next. Keys marked experimental may change in a minor release, with a note in the release notes: so far only `forge.github.host`.
+Before 1.0 the schema might move. A removed or renamed key is never ignored: the config refuses it, and the error says what to write instead.
 
 ## A base config
 
