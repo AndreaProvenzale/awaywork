@@ -13,7 +13,7 @@ RUN apt-get update \
   && echo 'session required pam_env.so readenv=1 user_readenv=0' >> /etc/pam.d/sudo
 
 # Upgrading is a rebuild: change these and push.
-ARG AWAYWORK_VERSION=0.1.0-rc.4
+ARG AWAYWORK_VERSION=0.1.0-rc.5
 ARG PACKAGES=@anthropic-ai/claude-code
 ENV DISABLE_AUTOUPDATER=1
 RUN npm install -g "awaywork@$AWAYWORK_VERSION" $PACKAGES && npm cache clean --force
