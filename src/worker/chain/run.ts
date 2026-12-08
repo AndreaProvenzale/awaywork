@@ -83,7 +83,7 @@ async function publishChain(run: Run, cs: ChainState) {
           : gitUnrestored(dir)
             ? "the clone's .git was refused"
             : cs.unmerged
-      if (!kept && cs.body && !reportsOnly(deliver)) {
+      if (cs.body && !reportsOnly(deliver) && !lostToWorker(dir)) {
         await refuseSymlinks(dir, [`${WORK_DIR}/out/${reportFile}`])
         await writeOutput(join(dir, WORK_DIR, 'out', reportFile), cs.body)
       }

@@ -402,10 +402,9 @@ it('refuses to publish a loop whose PR body a round turned into a symlink', asyn
     },
   )
 
-  const fix = report.results.find((u) => u.planned.unit.id === 'acme-api-1-fix-1')
-  expect(fix?.status).toBe('error')
-  expect(fix?.reason).toBe('.away/out/report.md in the clone is a symlink')
-  expect(opened.map((pr) => pr.body)).toEqual([expect.not.stringContaining('mine')])
+  expect(report.results[0]?.status).toBe('error')
+  expect(report.results[0]?.reason).toBe('.away/out/report.md in the clone is a symlink')
+  expect(opened).toEqual([])
   expect(await readFile(outside, 'utf8')).toBe('mine\n')
 })
 
@@ -602,6 +601,8 @@ it('publishes nothing from a chain interrupted after its last step ended, judgin
     unpublished: true,
   })
   expect(opened).toEqual([])
+  expect(report.results[0]?.summary).toBe('Done.')
+  expect(report.results[0]?.files?.sliceBody).toBe('units/acme-api-1/out/report.md')
   expect(lines).toEqual(['acme-api-1: implement on claude', 'acme-api-1: done'])
 })
 
@@ -669,5 +670,22 @@ it('fails a step that wrote the PR body to pr.md, naming report.md as the fix', 
     outcome: { kind: 'none', unpublished: true },
   })
   expect(opened).toEqual([])
+  expect(formatReport(report)).toContain('write .away/out/report.md instead')
+})
+
+it('names report.md for a step that wrote pr.md and then failed', async () => {
+  const provider = looper({})
+  const { report } = await loopRun('queue: [{ skill: implement }]', [issue(1)], {
+    ...provider,
+    async *run(job, signal) {
+      yield* provider.run(job, signal)
+      const out = join(job.dir, '.away/out')
+      await rm(join(out, 'report.md'))
+      await writeFile(join(out, 'pr.md'), 'Add rate limits\n\nDone.')
+      yield { type: 'done', ok: false, turns: 1 }
+    },
+  })
+
+  expect(report.results[0]?.status).toBe('failed')
   expect(formatReport(report)).toContain('write .away/out/report.md instead')
 })

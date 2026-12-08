@@ -562,7 +562,11 @@ queue: [{ skill: implement, where: { type: issue }, then: review }]
       },
     ],
     ['acme-api-5-review', 'done', 'a report'],
-    ['acme-api-6', 'done', { kind: 'none', reason: 'nothing' }],
+    [
+      'acme-api-6',
+      'done',
+      { kind: 'report', text: 'No change\n\n## Triage\nThe red check is flaky.' },
+    ],
     ['acme-api-6-review', 'skipped', 'acme-api-6 committed nothing'],
   ])
   expect(report.results.map((u) => u.passedOver)).toEqual([undefined, undefined, undefined, true])
@@ -578,10 +582,7 @@ queue: [{ skill: implement, where: { type: issue }, then: review }]
       },
     ],
     ['Approve.', { log: `${five}/2-review/worker.log`, report: `${five}/2-review/out/report.md` }],
-    [
-      'The red check is flaky.',
-      { log: `${six}/1-implement/worker.log`, sliceBody: `${six}/out/report.md` },
-    ],
+    ['No change', { log: `${six}/1-implement/worker.log`, sliceBody: `${six}/out/report.md` }],
     [undefined, undefined],
   ])
   const review = seen[1]
