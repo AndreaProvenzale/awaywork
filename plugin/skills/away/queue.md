@@ -28,7 +28,6 @@ Turn what the developer wants offloaded into rules, check them on their real ite
    A plan or report rule takes more keys, none of them on a `planned` rule, whose task waits only when a gate fires (the rest: https://andreaprovenzale.github.io/awaywork/guide/workflows/posts.md#posts-that-wait):
 
    - `wait`, `deliver: plan` or `report` only, a PR rule refuses it: the post waits for their `approve`. Default `true` on a plan, `false` on a report.
-   - `post`: `summary`, the default with a `store` and an error without one, or `full`, the report inline.
    - `thread`: `item` (the default), `github` (an issue in the item's repo, assigned to them, for a source that can't write) or a custom source with `thread: true`.
 
    A gate that checks proof of the change (screenshots, a recording, a response) comes with the skill that leaves it: follow [`prove.md`](prove.md) on this draft, then go on from step 5.

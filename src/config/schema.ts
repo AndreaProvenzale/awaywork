@@ -36,6 +36,8 @@ export const removedKeys: Record<string, string> = {
     "when was renamed on a rule: write quota, e.g. quota: { headroom: 20% }; a step's when stays",
   'limits.plan_tasks':
     'plan_tasks was removed: it goes on the deliver: plan rule, e.g. { skill: plan, deliver: plan, plan_tasks: 8 }',
+  'queue.post':
+    "post was removed: a post's style follows the store, a summary with pinned files with one, the report inline without; whether it posts stays with wait and on_done: { comment: result }",
   'providers.budget':
     'budget was removed: the top-level budget applies to every provider; a different budget takes a second config',
 }
@@ -503,7 +505,7 @@ const rule: z.ZodType<Rule, unknown> = z
       .enum(['draft_pr', 'pr', 'report', 'push', 'pending_review', 'plan'])
       .optional()
       .describe(
-        "Where the chain's commits go: one draft PR (default), one PR ready for review (a draft when a step fails or the run ends before one runs, a step asks questions with ask in its status file, verify fails, a loop's until never held, or a gate fires), or a push onto your own PR's branch; report makes no step commit, and a chain without commits reports; pending_review reports too, and leaves the last report on the PR it reviews as your pending review, seen by no one until you submit it; plan reports too, and posts the report with the plan.yml a step wrote as one comment on the item, which waits for your reply: approve as its first line approves it, anything else re-plans",
+        "What the rule hands over: the chain's commits as one draft PR (default), one PR ready for review (a draft when a step fails or the run ends before one runs, a step asks questions with ask in its status file, verify fails, a loop's until never held, or a gate fires), or a push onto your own PR's branch; report makes no step commit, and a chain without commits reports; pending_review reports too, and leaves the last report on the PR it reviews as your pending review, seen by no one until you submit it; plan reports too, and posts the report with the plan.yml a step wrote as one comment on the item, which waits for your reply: approve as its first line approves it, anything else re-plans",
       ),
     wait: z
       .boolean()
@@ -516,12 +518,6 @@ const rule: z.ZodType<Rule, unknown> = z
       .optional()
       .describe(
         "Gates of the rule's own, under names no top-level or repo gate has. On a rule that opens a PR or pushes they run with those, and one that fires does what theirs does; on deliver: plan or report, where those never run, they run on what the step left, without changed, and one that fires puts its line on the post and makes it wait, a planned rule's task holding its card's other tasks until you answer; not on pending_review",
-      ),
-    post: z
-      .enum(['summary', 'full'])
-      .optional()
-      .describe(
-        "deliver: plan, or a report that posts: summary posts the step's .away/out/summary.md, awaywork's facts and a pinned link per file it put in the store; full posts the report inline, plan and contract included; default summary with a store, else full",
       ),
     thread: z
       .string()

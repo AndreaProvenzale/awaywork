@@ -165,22 +165,6 @@ function checkPosts(cfg: ConfigShape, r: Rule, issue: Issue) {
       ['gates'],
       'gates check commits or a post, and pending_review leaves neither: the review stays yours to submit',
     )
-  if (r.post !== undefined && !posts)
-    issue(['post'], 'post needs deliver: plan or report: a PR body is always full')
-  if (
-    r.post !== undefined &&
-    posts &&
-    r.deliver === 'report' &&
-    r.wait !== true &&
-    !r.gates &&
-    r.on_done?.comment !== 'result'
-  )
-    issue(
-      ['post'],
-      'post shapes a post, and this report posts nothing: add wait: true, gates or on_done: { comment: result }, or drop post',
-    )
-  if (r.post === 'summary' && !cfg.store)
-    issue(['post'], 'post: summary pins files in a store: add a top-level store, or drop post')
   // A task posts where its plan did.
   if (posts && r.deliver === 'report' && (r.wait || r.gates) && silent)
     issue(

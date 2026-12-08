@@ -457,8 +457,6 @@ export interface Rule extends Step {
   on_done?: { move?: string; comment?: 'result' }
   /** A plan or report rule's post waits for your approve; unset, a plan's does and a report's doesn't. */
   wait?: boolean
-  /** A plan or report rule's post: `summary`, its summary and pinned files, or `full`, the report inline; default summary with a store. */
-  post?: 'summary' | 'full'
   /** The rule's own gates, on top of the top-level and repo ones: one that fires drafts a PR like theirs, or holds a plan's or report's post, where only they run. */
   gates?: Record<
     string,

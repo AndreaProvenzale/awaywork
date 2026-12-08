@@ -74,7 +74,7 @@ export function chainUnits(
   const lean =
     (decides || (rule.deliver === 'report' && rule.on_done?.comment === 'result')) &&
     !lead.task &&
-    (rule.post ?? (config.store ? 'summary' : 'full')) === 'summary'
+    !!config.store
   const at = {
     base,
     foreign: landed.foreign,
