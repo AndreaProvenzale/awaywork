@@ -297,17 +297,22 @@ describe('lean posts', () => {
     expect(resultOf(post(body()))?.text).toContain('Short.')
   })
 
-  it('posts a full report with only its other files pinned, and the post without a failed put', async () => {
+  it('posts a lean report with its stored files pinned, and the post without a failed put', async () => {
     const store = await folderStore()
-    const files = { 'report.md': 'The report.', 'notes.txt': 'n', 'fail.bin': 'x' }
+    const files = {
+      'report.md': 'Long.',
+      'summary.md': 'The report.',
+      'notes.txt': 'n',
+      'fail.bin': 'x',
+    }
     const { body, report: r } = await run(
       store.config,
-      '  - { skill: review, deliver: report, post: full, on_done: { comment: result } }',
+      '  - { skill: review, deliver: report, on_done: { comment: result } }',
       [yours(1)],
       writer(files, { prompts: [], read: [] }),
     )
     const pins = pinsOf(post(body()))
-    expect(pins.map((p) => p.name)).toEqual(['notes.txt'])
+    expect(pins.map((p) => p.name)).toEqual(['notes.txt', 'report.md'])
     expect(body()).toBe(
       markComment(`${resultComment('The report.', 'done', 'review')}${pinBlock(pins)}`),
     )
@@ -320,9 +325,12 @@ describe('lean posts', () => {
     const store = await folderStore('console.log(JSON.stringify({ skip: true }))\n')
     const { body, report: r } = await run(
       store.config,
-      '  - { skill: review, deliver: report, post: full, on_done: { comment: result } }',
+      '  - { skill: review, deliver: report, on_done: { comment: result } }',
       [yours(1)],
-      writer({ 'report.md': 'The report.', 'notes.txt': 'n' }, { prompts: [], read: [] }),
+      writer(
+        { 'report.md': 'Long.', 'summary.md': 'The report.', 'notes.txt': 'n' },
+        { prompts: [], read: [] },
+      ),
     )
     expect(body()).toBe(markComment(resultComment('The report.', 'done', 'review')))
     expect(r.results[0]?.store).toBeUndefined()
@@ -1371,19 +1379,11 @@ describe('stale posts', () => {
 })
 
 describe('store config', () => {
-  it('refuses post on a PR rule and post: summary without a store', () => {
+  it('refuses post on a rule, which was removed', () => {
     const base = 'providers: [claude: {}]\nrepos: { acme/*: {} }\nsources: { github: {} }\n'
-    expect(() => parseConfig(`${base}queue:\n  - { skill: implement, post: full }\n`)).toThrow(
-      'post needs deliver: plan or report',
-    )
     expect(() =>
-      parseConfig(`${base}queue:\n  - { skill: review, deliver: report, post: summary }\n`),
-    ).toThrow('post: summary pins files in a store')
-    expect(() =>
-      parseConfig(
-        `${base}store: { command: ./store.sh }\nqueue:\n  - { skill: review, deliver: report, post: summary }\n`,
-      ),
-    ).toThrow('this report posts nothing')
+      parseConfig(`${base}queue:\n  - { skill: review, deliver: report, post: full }\n`),
+    ).toThrow("queue[0]: post was removed: a post's style follows the store")
     const config = parseConfig(`${base}store: { command: ./store.sh, secrets: [STORE_TOKEN] }\n`)
     expect(config.store).toEqual({
       command: './store.sh',
