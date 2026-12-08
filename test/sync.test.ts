@@ -726,12 +726,15 @@ gates: { risk: { skill: judge } }
     await expect(git(at.origin, 'cat-file', '-e', `${automatic}`)).rejects.toThrow()
   })
 
-  it('pushes nothing when the worker asks', async () => {
+  it.each([
+    ['with a status', 'ask\n'],
+    ['without a status', undefined],
+  ])('pushes nothing when the worker asks %s', async (_, status) => {
     const at = await origin({ 'a.txt': 'theirs' }, { 'a.txt': 'mine' })
     const worker = resolver(async (dir) => {
       await bothSides(dir)
       await writeFile(join(dir, '.away/out/questions.md'), 'Which line wins?\n')
-      await writeFile(join(dir, '.away/out/status'), 'ask\n')
+      if (status) await writeFile(join(dir, '.away/out/status'), status)
     })
     const { report } = await sync(at, onBase(at.main, { conflicts: true }), resolving, worker)
     expect(report.results.map((r) => [r.status, r.outcome, r.questions?.text])).toEqual([

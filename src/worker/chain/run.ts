@@ -118,6 +118,7 @@ async function publishChain(run: Run, cs: ChainState) {
             (failed && notReady(failed)) || cs.leaves?.byHand,
             held,
             writes ? ownGates : undefined,
+            !!cs.asked,
           )
       // Its questions stay in the report only with a draft.
       if (cs.leaves?.byHand && lead.outcome.kind === 'pr')
