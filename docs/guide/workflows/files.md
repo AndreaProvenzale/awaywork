@@ -4,7 +4,7 @@ description: What a step leaves in .away/out/ and which files awaywork reads its
 
 # Files
 
-A step leaves more than a PR body: a plan, a contract, screenshots, a recording. Which of them does awaywork read, where do the rest go, and what does the next step get back? This page is the answer: `.away/out/`, the store, and evidence.
+A step leaves more than a PR body: a plan, a contract, screenshots, a recording. Which of them does awaywork read, where do the rest go, and what does the next step get back?
 
 ## What a step leaves
 
@@ -21,11 +21,11 @@ Files awaywork reads itself:
 | `questions.md`, `status` | A step that [asks](./questions.md#questions) or says [`continue`](./questions.md#continue) |
 | `verdict` | The word a [loop](../config/chains.md#loops)'s `until` matches |
 
-Any other file is kept with the run and reaches [notify](../results.md#notify) as `$AWAYWORK_OUT_DIR`, and goes to the store when there is one. Treat it as untrusted: the model wrote it after reading others' text. The one-word files and the shapes are in [Skills](../skills.md#write-your-own).
+Any other file is kept with the run and reaches [notify](../results.md#notify) as `$AWAYWORK_OUT_DIR`, and goes to the store only when a PR or a post pins it and a store is set; otherwise it stays in the run dir. Treat it as untrusted: the model wrote it after reading others' text. The one-word files and the shapes are in [Skills](../skills.md#write-your-own).
 
 ## Files in
 
-What a step is handed besides `.away/context/` will be described here.
+A step gets its items in `.away/context/` ([The worker](../how-it-works.md#the-worker)) and pinned files back ([What comes back](#files-that-come-back)).
 
 ## The store
 
@@ -151,7 +151,7 @@ So edit the plan in Notion freely, then approve what comes back. A full post kee
 
 A skill that proves a change leaves its proof as files: screenshots, a recording, a trace, and an `evidence.yml` naming the files that show each criterion. [Proving a change](./proving.md) works the skill and its gates through.
 
-- Evidence is a file under `.away/out/`, not one of the step's own: `evidence.yml`, `report.md`, `summary.md`, `pr.md`, `push.md`, `questions.md`, `plan.yml`, `review.json`, `status`, `verdict`, `diff.patch`, `check.log`, `verify.log` and any `judge-*.log`, at the top of `.away/out/`.
+- [`evidence-gate.sh`](./proving.md) counts as proof any file under `.away/out/` but the step's own: `evidence.yml`, `report.md`, `summary.md`, `questions.md`, `plan.yml`, `review.json`, `status`, `verdict`, `diff.patch`, `check.log`, `verify.log` and any `judge-*.log`, at the top of `.away/out/`.
 - A name is a path of ASCII letters, digits, `.`, `_` and `-`, with `/` between folders; a link, or a file in a linked folder, doesn't count.
 - With a store, each file goes through its `put`, `kind` being the file's name under `.away/out/`, so the script decides where screenshots go and what stays behind:
 

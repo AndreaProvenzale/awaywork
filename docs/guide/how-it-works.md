@@ -114,9 +114,9 @@ It gets no forge token, and no source's or other provider's secret ([Safety](./s
 
 ## Delivery
 
-A rule's `deliver` says what its unit leaves. The opt-in ones are never a skill's default: only a rule picks them.
+A rule's `deliver` says what the rule hands over. The opt-in ones are never a skill's default: only a rule picks them.
 
-| `deliver` | Leaves |
+| `deliver` | Hands over |
 | --- | --- |
 | `draft_pr` | A draft PR. The default |
 | `pr` | A PR ready for review. Opt-in |
