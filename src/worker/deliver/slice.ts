@@ -112,6 +112,7 @@ export async function publishSlice(
   failedStep?: string,
   held?: Held,
   beforeOnDone?: Unit['gates'],
+  asked = false,
 ): Promise<Outcome> {
   const { deliver } = unit
   const out = join(dir, WORK_DIR, 'out')
@@ -119,7 +120,7 @@ export async function publishSlice(
     const reported = reports.length === 1 ? (reports[0]?.text ?? '') : joinReports(reports)
     // A chain that committed nothing reports what its committing step said it found, unless a report step left one or it asked.
     const body =
-      reportsOnly(deliver) || held ? '' : (await readOutput(join(out, reportFile))).trim()
+      reportsOnly(deliver) || held || asked ? '' : (await readOutput(join(out, reportFile))).trim()
     const joined = reported || body
     if (!joined)
       return { kind: 'none', reason: reportsOnly(deliver) ? 'no report written' : 'nothing' }
