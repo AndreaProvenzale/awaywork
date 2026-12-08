@@ -43,7 +43,7 @@ A PR's body gets its items' [`link`](./config/repos.md#linking-prs) lines and a 
 
 ## Commits
 
-`deliver: draft_pr` (default), `pr` and `push` hand over what the chain committed; [Each `deliver`](#each-deliver) has all the values. A chain that committed nothing reports its `report.md` instead, unless a report step left one, or the committing step said `ask` or `continue` or wrote `questions.md`.
+`deliver: draft_pr` (default), `pr` and `push` hand over what the chain committed; [Each `deliver`](#each-deliver) has all the values. A chain that committed nothing reports its `report.md` instead, unless a report step left one or the chain asked: a step said `ask` or wrote `questions.md`.
 
 - **Ready PRs:** [`deliver: pr`](#each-deliver). A draft a later run [finishes](./workflows/questions.md#continue) turns ready.
 - **[Task PRs](./workflows/tasks.md):** each approved task opens its own PR, per its `planned` rule's `deliver`, in the card's repo or [another](./workflows/tasks.md#across-repos) the config names, with `Part of <card>` instead of `Closes`.
