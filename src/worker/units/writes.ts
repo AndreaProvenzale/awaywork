@@ -285,8 +285,7 @@ export async function postPlan(
   if (name && contractText(body, name) !== text)
     return { unposted: `the contract ${name} doesn't read back from its comment` }
   if (Buffer.byteLength(body) > MAX_COMMENT_BYTES) return tooLong
-  const pins = await pinOut(run, p, out, inline, notes)
-  const posted = await postComment(run, p, 'plan', () => `${body}${pinBlock(pins)}`, post)
+  const posted = await postComment(run, p, 'plan', () => body, post)
   return { tasks, ...posted, ...(posted.url && { post: post ?? { waits: true } }) }
 }
 

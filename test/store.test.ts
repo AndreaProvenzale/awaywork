@@ -321,6 +321,22 @@ describe('lean posts', () => {
     ])
   })
 
+  it("posts a task's report inline, pinning only its other files", async () => {
+    const store = await folderStore()
+    const card = yours(1, [
+      post(markComment(planComment('N.', 'tasks:\n  - { id: qa, title: Q, skill: review }\n'))),
+      post('approve', '2026-10-24T02:00:00Z'),
+    ])
+    const { body } = await run(
+      store.config,
+      '  - { skill: plan, deliver: plan }\n  - { skill: review, where: { planned: true }, deliver: report, on_done: { comment: result } }',
+      [card],
+      writer({ 'report.md': 'Long.', 'notes.txt': 'n' }, { prompts: [], read: [] }),
+    )
+    expect(pinsOf(post(body())).map((p) => p.name)).toEqual(['notes.txt'])
+    expect(body()).toContain('Long.')
+  })
+
   it('posts with no pin and no report line when the store skips every file', async () => {
     const store = await folderStore('console.log(JSON.stringify({ skip: true }))\n')
     const { body, report: r } = await run(

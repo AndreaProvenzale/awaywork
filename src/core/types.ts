@@ -437,7 +437,7 @@ export interface Loop {
 }
 
 export interface Rule extends Step {
-  /** How the chain publishes its commits: one draft or ready PR, or a push onto your PR; report, pending_review and plan commit nothing. */
+  /** What the rule hands over: the chain's commits as one draft or ready PR, or pushed onto your PR; report, pending_review and plan commit nothing. */
   deliver?: Deliver
   branch?: string
   /** Hosts added to the repo's and the top level's for the agent's shell. */
