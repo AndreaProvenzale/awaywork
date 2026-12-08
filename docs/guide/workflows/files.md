@@ -15,7 +15,7 @@ Files awaywork reads itself:
 | File | Read as |
 | --- | --- |
 | `report.md` | The PR body, a push's summary, or the report; the post's text on a plan or report rule |
-| `summary.md` | The few lines a [lean post](#files-that-come-back) carries in place of the report |
+| `summary.md` | The few lines a [lean post](#what-comes-back) carries in place of the report |
 | `plan.yml` | A [plan](./plans.md)'s tasks, with its optional contract file |
 | `review.json` | Line comments for a [pending review](../results.md#each-deliver) |
 | `questions.md`, `status` | A step that [asks](./questions.md#questions) or says [`continue`](./questions.md#continue) |
@@ -151,7 +151,7 @@ So edit the plan in Notion freely, then approve what comes back. A full post kee
 
 A skill that proves a change leaves its proof as files: screenshots, a recording, a trace, and an `evidence.yml` naming the files that show each criterion. [Proving a change](./proving.md) works the skill and its gates through.
 
-- [`evidence-gate.sh`](./proving.md) counts as proof any file under `.away/out/` but the step's own: `evidence.yml`, `report.md`, `summary.md`, `questions.md`, `plan.yml`, `review.json`, `status`, `verdict`, `diff.patch`, `check.log`, `verify.log` and any `judge-*.log`, at the top of `.away/out/`.
+- [`evidence-gate.sh`](./proving.md) counts as proof any file under `.away/out/` but the step's own: `evidence.yml`, `report.md`, `summary.md`, `questions.md`, `plan.yml`, `review.json`, `status`, `verdict`, `diff.patch`, `check.log`, `verify.log`, `pr.md`, `push.md` (the script still refuses a leftover one) and any `judge-*.log`, at the top of `.away/out/`.
 - A name is a path of ASCII letters, digits, `.`, `_` and `-`, with `/` between folders; a link, or a file in a linked folder, doesn't count.
 - With a store, each file goes through its `put`, `kind` being the file's name under `.away/out/`, so the script decides where screenshots go and what stays behind:
 
