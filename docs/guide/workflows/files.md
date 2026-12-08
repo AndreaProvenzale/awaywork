@@ -151,7 +151,7 @@ So edit the plan in Notion freely, then approve what comes back. A full post kee
 
 A skill that proves a change leaves its proof as files: screenshots, a recording, a trace, and an `evidence.yml` naming the files that show each criterion. [Proving a change](./proving.md) works the skill and its gates through.
 
-- [`evidence-gate.sh`](./proving.md) counts as proof any file under `.away/out/` but the step's own: `evidence.yml`, `report.md`, `summary.md`, `questions.md`, `plan.yml`, `review.json`, `status`, `verdict`, `diff.patch`, `check.log`, `verify.log`, `pr.md`, `push.md` (the script still refuses a leftover one) and any `judge-*.log`, at the top of `.away/out/`.
+- [`evidence-gate.sh`](./proving.md) counts as proof any file under `.away/out/` but the step's own: `evidence.yml`, `report.md`, `summary.md`, `questions.md`, `plan.yml`, `review.json`, `status`, `verdict`, `diff.patch`, `check.log`, `verify.log`, `pr.md`, `push.md` (so a leftover one never counts) and any `judge-*.log`, at the top of `.away/out/`.
 - A name is a path of ASCII letters, digits, `.`, `_` and `-`, with `/` between folders; a link, or a file in a linked folder, doesn't count.
 - With a store, each file goes through its `put`, `kind` being the file's name under `.away/out/`, so the script decides where screenshots go and what stays behind:
 
