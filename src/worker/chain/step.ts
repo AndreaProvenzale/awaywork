@@ -144,11 +144,10 @@ export async function writablePaths(
 /** What a skill written before report.md carried the PR body wrote it to. */
 const oldBodyFile = 'pr.md'
 
-/** A committing step's report.md is the chain's body from then on. */
-async function keepBody(cs: ChainState): Promise<void> {
-  await refuseSymlinks(cs.dir, [`${WORK_DIR}/out/${reportFile}`])
-  const body = await readOutput(join(cs.dir, WORK_DIR, 'out', reportFile))
-  if (body.trim()) cs.body = body
+/** A committing step's report.md, raw: the chain's body from then on. */
+async function readBody(dir: string): Promise<string> {
+  await refuseSymlinks(dir, [`${WORK_DIR}/out/${reportFile}`])
+  return readOutput(join(dir, WORK_DIR, 'out', reportFile))
 }
 
 /**
@@ -205,7 +204,6 @@ async function settle(
     result.status = 'done'
     cs.merged = merge.commit
     cs.ran = true
-    await keepBody(cs)
     result.made = `a merge of ${counted(merge.commits, 'commit')}`
   }
 }
@@ -373,6 +371,7 @@ export async function runStep(run: Run, cs: ChainState, i: number) {
   }
   done.push(result)
   let start: string | undefined
+  let body = ''
   try {
     const whenLog = join(dir, WORK_DIR, 'context', 'previous', 'when.log')
     // A retry skips its `when`, which held on this same clone, and keeps the check's output.
@@ -609,7 +608,7 @@ export async function runStep(run: Run, cs: ChainState, i: number) {
       const out = join(unitDir, 'out')
       const keep = () => {
         cs.verdict = result.verdict ?? cs.verdict
-        if (committing && report) cs.body = report
+        if (body.trim()) cs.body = body
         if (stepReport) {
           reports.push({ id: unit.id, skill: unit.skill, text: stepReport, out })
           result.reported = true
@@ -619,11 +618,15 @@ export async function runStep(run: Run, cs: ChainState, i: number) {
       cs.retrying = { result, start, saved, keep }
       return
     }
-    if (committing) await keepBody(cs)
     cs.verdict = result.verdict ?? cs.verdict
     if (stepReport) {
       reports.push({ id: unit.id, skill: unit.skill, text: stepReport, out: join(unitDir, 'out') })
       result.reported = true
+    }
+    if (oldBody) {
+      const hint = `wrote ${WORK_DIR}/out/${oldBodyFile}: write ${WORK_DIR}/out/${reportFile} instead, same format`
+      result.reason = result.reason ? `${result.reason}; ${hint}` : hint
+      if (worker.status === 'done') result.status = 'failed'
     }
     // What the next step works from: a committing step's commits, a report step's report.
     const left = reportsOnly(unit.deliver) ? report !== '' : commits > 0 || !!cs.merged
@@ -631,13 +634,8 @@ export async function runStep(run: Run, cs: ChainState, i: number) {
       cs.interrupted = true
       cs.ended = { reason: 'interrupted' }
     } else if (worker.status !== 'done') cs.ended = { reason: `${unit.id} ${worker.status}` }
-    else if (oldBody) {
-      Object.assign(result, {
-        status: 'failed',
-        reason: `wrote ${WORK_DIR}/out/${oldBodyFile}: write ${WORK_DIR}/out/${reportFile} instead, same format`,
-      })
-      cs.ended = { reason: `${unit.id} failed` }
-    } else if (asks) {
+    else if (oldBody) cs.ended = { reason: `${unit.id} failed` }
+    else if (asks) {
       cs.ended = { reason: `${unit.id} asked questions`, passedOver: true }
       cs.asked = { step: unit.id, text: questions }
       if (status === 'ask') cs.leaves = leave(run, cs, 'ask')
@@ -673,8 +671,6 @@ export async function runStep(run: Run, cs: ChainState, i: number) {
     log(`error: ${(e as Error).stack}`)
     cs.ended = { reason: `${unit.id} error: ${(e as Error).message}` }
     if (loop) loop.ended ??= cs.ended.reason
-    // What a step that crashed left stays the body.
-    if (!reportsOnly(unit.deliver)) await keepBody(cs).catch(() => {})
   } finally {
     await new Promise((done) => logFile.end(done))
     const lost = lostToWorker(dir)
@@ -690,6 +686,8 @@ export async function runStep(run: Run, cs: ChainState, i: number) {
           join(unitDir, 'worker.log'),
           lines.map((line) => `${stamp} ${line}\n`).join(''),
         )
+        if (!reportsOnly(unit.deliver)) body = await readBody(dir)
+        if (body.trim() && !cs.retrying) cs.body = body
         await handOff(dir, start, unitDir)
         if (!cs.retrying) cs.previous = { skill: unit.skill, out: join(unitDir, 'out') }
       } catch (e) {
