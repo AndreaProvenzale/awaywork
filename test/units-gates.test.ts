@@ -145,7 +145,7 @@ it("restores what the steps left in .away/out/ after a PR's gates: a command's w
   expect(await readdir(out)).not.toContain('added.txt')
 })
 
-it('publishes nothing for a PR rule whose chain left no commits, running no gate, top-level or its own', async () => {
+it('reports a PR rule whose chain left no commits without running a gate, top-level or its own', async () => {
   const root = await mkdtemp(join(tmpdir(), 'awaywork-ungated-'))
   const idle: Provider = {
     ...fakeProvider('claude'),
@@ -160,7 +160,7 @@ it('publishes nothing for a PR rule whose chain left no commits, running no gate
     `gates: { top: { command: 'touch ${root}/top; exit 1' } }`,
     idle,
   )
-  expect(outcome).toEqual({ kind: 'none', reason: 'nothing' })
+  expect(outcome).toEqual({ kind: 'report', text: 'Nothing to do.' })
   expect(body).toBe('')
   expect(await readdir(root)).toEqual([])
 })

@@ -33,7 +33,7 @@ repos:
 
 Top-level gates apply to every repo; a repo's `gates` only add. A gate both define fires on either's globs, and if both have a `command` or `skill`, both run and either fires it. A repo can't turn off or loosen a top-level gate.
 
-A command diffs from `$AWAYWORK_FROM`: the chain's start commit, or git's automatic merge on a [`sync`](../config/chains.md#conflicts) a model resolved. Never from a branch like `origin/main`: the clone's refs are the agent's to move. It also gets `$AWAYWORK_OUT_DIR`, a read-only copy of what the steps left in `.away/out/`: the PR body, a screenshot a step saved, any other file.
+A command diffs from `$AWAYWORK_FROM`: the chain's start commit, or git's automatic merge on a [`sync`](../config/chains.md#conflicts) a model resolved. Never from a branch like `origin/main`: the clone's refs are the agent's to move. It also gets `$AWAYWORK_OUT_DIR`, a read-only copy of what the steps left in `.away/out/`: `report.md`, the PR body, a screenshot a step saved, any other file.
 
 ```sh
 #!/bin/sh

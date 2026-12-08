@@ -35,7 +35,7 @@ The unit proves work another step did. The card is in its context: its acceptanc
            gap: the preview has no seeded invoices
 
    The names are plain paths under `.away/out/` (ASCII letters, digits, `.`, `_`, `-`, `/`), never the step's own files, `report.md` and the manifest among them.
-5. In `report.md`, per criterion: the command you ran, what it showed, and the file. A criterion you couldn't prove gets `files: []`, a one-line `gap`, and why.
+5. Add to `report.md`, after anything already in it (a PR body keeps its title and text), per criterion: the command you ran, what it showed, and the file. A criterion you couldn't prove gets `files: []`, a one-line `gap`, and why.
 
 Change no code. A criterion that fails is a finding: report it, with the file that shows it failing.
 ```

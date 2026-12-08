@@ -116,7 +116,11 @@ export async function publishSlice(
   const { deliver } = unit
   const out = join(dir, WORK_DIR, 'out')
   if (reportsOnly(deliver) || (!unit.resume && (await commitsSince(dir, from)) === 0)) {
-    const joined = reports.length === 1 ? (reports[0]?.text ?? '') : joinReports(reports)
+    const reported = reports.length === 1 ? (reports[0]?.text ?? '') : joinReports(reports)
+    // A chain that committed nothing reports what its committing step said it found, unless a report step left one or it asked.
+    const body =
+      reportsOnly(deliver) || held ? '' : (await readOutput(join(out, reportFile))).trim()
+    const joined = reported || body
     if (!joined)
       return { kind: 'none', reason: reportsOnly(deliver) ? 'no report written' : 'nothing' }
     // A plan's or report's own gates judge what its step left, their card atop the post; a PR rule's own, before on_done writes.
