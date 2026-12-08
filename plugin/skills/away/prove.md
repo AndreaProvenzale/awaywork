@@ -81,7 +81,7 @@ The unit proves work another step did. The card is in its context: its acceptanc
 2. <Where the change runs: the preview's URL, from `checks.md`, `item.md`'s plan or the branch, and the host it must be on.>
 3. For each criterion, <their command>, and save what shows it in `.away/out/`: <the files their command leaves>.
 4. Write `.away/out/evidence.yml`: <the manifest above, with one made-up entry, and its grammar, line for line>.
-5. In `report.md`, per criterion: the command you ran, what it showed, and the file. A criterion you couldn't prove gets `files: []`, a one-line `gap`, and why.
+5. Add to `report.md`, after anything already in it (a PR body keeps its title and text), per criterion: the command you ran, what it showed, and the file. A criterion you couldn't prove gets `files: []`, a one-line `gap`, and why.
 
 Change no code. A criterion that fails is a finding: report it, with the file that shows it failing.
 ```
