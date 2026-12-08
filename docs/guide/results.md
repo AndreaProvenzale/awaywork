@@ -1,10 +1,19 @@
 ---
-description: Where a unit's results go and who sees them, from the morning report and pending reviews to draft and ready PRs, and the notify hook that runs your command after each step and each run.
+description: Where a unit's results go and who sees them, in four families (commits, files, posts and signals), from the morning report and pending reviews to draft and ready PRs, and the notify hook that runs your command after each step and each run.
 ---
 
 # Where results go
 
-The model writes the content, the config picks the destination, and awaywork or your own [notify](#notify) hook does the write, never the model. The integrity rules in [Safety](./safety/publishes.md) never move. How far a result reaches is your call per rule, quiet by default.
+A run is done and you want to know what it left, where, and who it pinged. A unit leaves commits or a report, plus files. Commits become a PR. A report goes into the morning report, and onto the item when the rule posts. Files go to the [store](./workflows/files.md#the-store) when you set one. The model writes the content, the config picks the destination, and awaywork or your own [notify](#notify) hook does the write, never the model. The integrity rules in [Safety](./safety/publishes.md) never move. How far a result reaches is your call per rule, quiet by default.
+
+A PR, or a post that waits, is a proposal: you merge it or `approve` it, and [`on_done`](./config/queue-rules.md#on-done) applies whatever follows. A plan is a report whose `plan.yml` fans out once you approve it. `deliver` is what the rule hands over, and the rest of a unit's output follows from it:
+
+| Family | What it is | Set by |
+| --- | --- | --- |
+| [Commits](#commits) | A PR, or a push onto your own PR | `deliver: draft_pr`, `pr`, `push` |
+| [Files](#files) | `.away/out/` (`report.md`, `plan.yml`, `review.json`, evidence) and the store | The skill, and `store` |
+| [Posts](#posts) | A comment on the item, a thread, a pending review | `wait`, `thread`, `on_done.comment`, `deliver: pending_review` |
+| [Signals](#signals) | A status move, a command of yours | `on_done.move`, `notify` |
 
 ## Reach and ownership
 
@@ -32,20 +41,36 @@ The `deliver` values are in [Delivery](./how-it-works.md#delivery), set per rule
 
 A PR's body gets its items' [`link`](./config/repos.md#linking-prs) lines and a footer naming awaywork, the run and the unit's items, which is how the next plan links it back.
 
-A step's one-word `status` and `verdict` files are in [Skills](./skills.md#write-your-own).
+## Commits
 
-## Built in
+`deliver: draft_pr` (default), `pr` and `push` hand over what the chain committed; [Each `deliver`](#each-deliver) has the other values.
 
 - **Ready PRs:** `deliver: pr`, a draft still when the chain went wrong, a step asked or said `continue`, or a [gate](./workflows/gates.md) fired. A draft a later run [finishes](./workflows/questions.md#continue) turns ready.
-- **Decision cards:** a fired gate tops the PR body with a "Needs a decision" card, or a plan or report rule's post for [its own gates](./workflows/gates.md#gates-of-a-rule-s-own); with none fired, a `Gates: none fired (…)` line. On a `push` the body isn't awaywork's, so the card tops the report's summary and the push still happens.
+- **[Task PRs](./workflows/tasks.md):** each approved task opens its own PR, per its `planned` rule's `deliver`, in the card's repo or [another](./workflows/tasks.md#across-repos) the config names, with `Part of <card>` instead of `Closes`.
+- **Decision cards:** a fired gate tops the PR body with a "Needs a decision" card; with none fired, a `Gates: none fired (…)` line. On a `push` the body isn't awaywork's, so the card tops the report's summary and the push still happens.
+
+## Files
+
+A step leaves its files in `.away/out/`, and `report.md` is the one output: a PR's title and body, a push's summary, or a report. The [Files](./workflows/files.md) page has which files awaywork reads itself, what the store keeps and what comes back to the next step. A step's one-word `status` and `verdict` files are in [Skills](./skills.md#write-your-own).
+
+With a [store](./workflows/files.md#the-store), a plan or report posts `summary.md` and a pinned link per file. Without one the report posts inline, and the files stay in the run dir, for the [notify](#notify) hook.
+
+## Posts
+
+What awaywork writes on an item it can write to, marked as its own:
+
 - **Review comments:** `pending_review` leaves the report and line comments as your pending review, unseen until you submit it.
 - **[Questions](./workflows/questions.md#questions):** posted as a comment on your own item, your reply the answer; commits made first open as a draft that says so. On an item not yours they stay in the report.
 - **[Plans](./workflows/plans.md):** `deliver: plan` posts `plan.yml`'s tasks under the report and contract on your card and waits: a reply starting `approve` approves, anything else replans; `wait: false` goes ahead unless a gate fires.
-- **[Posts that wait](./workflows/posts.md#posts-that-wait):** a `report` rule with `wait: true` posts on your card and waits like a plan, holding its `on_done` move; your `approve` hands the card to the rule whose `where` says `approved: <skill>`.
-- **[Lean posts](./workflows/store.md#files-that-come-back):** with a [store](./workflows/store.md), a plan or report posts `summary.md` and a link per file; the next unit gets the files back on any machine, and an edited file counts as feedback.
-- **[Task PRs](./workflows/tasks.md):** each approved task opens its own PR, per its `planned` rule's `deliver`, in the card's repo or [another](./workflows/tasks.md#across-repos) the config names, with `Part of <card>` instead of `Closes`.
+- **[Posts that wait](./workflows/posts.md#posts-that-wait):** a `report` rule with `wait: true` posts on your card and waits like a plan, holding its `on_done` move; your `approve` hands the card to the rule whose `where` says `approved: <skill>`. A fired [gate of the rule's own](./workflows/gates.md#gates-of-a-rule-s-own) tops a plan or report post with a "Needs a decision" card.
+- **[Threads](./workflows/posts.md#threads):** `thread` moves the posts to a GitHub issue when the card can't take them.
 - **Task posts:** a task has no item, so it writes to the card: questions headed `Questions from task api`, a reporting task's report headed `Result of task qa`, and a `planned` rule's `on_done` move.
-- **[`on_done`](./config/queue-rules.md#on-done):** `move` sends your own items to a status, state, section or label once the chain published, never someone else's PR; `comment: result` first posts the result (a report, or a link to the PR) with a `Status: done` line. A report that said `continue` posts `Status: continue (1 of 3)` and runs again.
+- **[`on_done.comment`](./config/queue-rules.md#on-done):** `comment: result` first posts the result (a report, or a link to the PR) with a `Status: done` line. A report that said `continue` posts `Status: continue (1 of 3)` and runs again.
+
+## Signals
+
+- **[`on_done.move`](./config/queue-rules.md#on-done):** sends your own items to a status, state, section or label once the chain published, never someone else's PR.
+- **[`notify`](#notify):** your command, run as you after each step and each run.
 
 ## Notify
 
