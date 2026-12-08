@@ -20,7 +20,7 @@ import { notifyUnit } from '#run/notify'
 import { type Threads, threaded, unwritable, writeItem } from '#sources/index'
 import { checkPlan, contractName, contractText, PLAN_TASKS, planYaml } from '#tasks/plan-file'
 import { bounded } from '#util/text'
-import { outputFile, readOutput } from '#worker/clone/files'
+import { readOutput, reportFile } from '#worker/clone/files'
 import { maskSecrets } from '#worker/process/command'
 import type { Run } from './state'
 
@@ -226,7 +226,7 @@ export async function pinOut(
   const kind = (name: string): Kind =>
     name === 'plan.yml'
       ? 'plan'
-      : name === outputFile.report
+      : name === reportFile
         ? 'report'
         : name === contract
           ? 'contract'
@@ -261,7 +261,7 @@ export async function postPlan(
   if (name && !text.trim())
     return { unposted: `plan.yml: contract ${file.plan.contract} is missing or empty` }
   const tasks = file.plan.tasks.map((t) => t.id)
-  const inline = [outputFile.report, 'plan.yml', ...(name ? [name] : [])]
+  const inline = [reportFile, 'plan.yml', ...(name ? [name] : [])]
   const went = !!post && 'went' in post
   const tooLong = { tasks, unposted: `the plan comment is over ${MAX_COMMENT_BYTES} bytes` }
   if (summary !== undefined) {
@@ -298,10 +298,10 @@ export async function notifyUnits(run: Run, chain: UnitResult[]) {
   const pr = outcome?.kind === 'pr' ? outcome.url : undefined
   for (const r of chain) {
     if (input.signal?.aborted) return
-    const { id, skill, deliver, items, repo } = r.planned.unit
+    const { id, skill, items, repo } = r.planned.unit
     const chainId = r.planned.chain ?? id
     const outDir = r.step && join(input.runDir, 'units', chainId, r.step, 'out')
-    const out = outDir && join(outDir, outputFile[deliver])
+    const out = outDir && join(outDir, reportFile)
     const failure = await notifyUnit(
       hook.command,
       {

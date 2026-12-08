@@ -90,7 +90,9 @@ async function retried(
         '.away/out/notes.md',
         '.away/context/previous/when.log',
       ].filter((f) => existsSync(join(job.dir, f)))
-      const body = await readFile(join(job.dir, '.away/out/pr.md'), 'utf8').catch(() => '')
+      const body = await readFile(join(job.dir, '.away/context/previous/report.md'), 'utf8').catch(
+        () => '',
+      )
       found.push(`${skill}: ${files.join(' ')} | ${body}`)
       tracked.push(await readFile(join(job.dir, 'tracked.txt'), 'utf8'))
       const does = act(skill, job.model)
@@ -103,7 +105,7 @@ async function retried(
         await writeFile(join(job.dir, 'tracked.txt'), 'broken')
         await rm(join(job.dir, 'gen.txt'), { force: true })
         await rm(join(job.dir, '.away/out/notes.md'), { force: true })
-        await writeFile(join(job.dir, '.away/out/pr.md'), 'Half a fix')
+        await writeFile(join(job.dir, '.away/out/report.md'), 'Half a fix')
         yield { type: 'done', ok: false, turns: 3 }
         return
       }
@@ -274,18 +276,18 @@ it('keeps the failed attempt as without a list, and claims no retry, when the re
     ...plain.report.results[0]?.outcome,
     head: expect.any(String),
   })
-  expect(await readFile(join(units, 'out', 'pr.md'), 'utf8')).toBe('Half a fix')
-  expect(await readFile(join(plain.units, 'out', 'pr.md'), 'utf8')).toBe('Half a fix')
+  expect(await readFile(join(units, 'out', 'report.md'), 'utf8')).toBe('Half a fix')
+  expect(await readFile(join(plain.units, 'out', 'report.md'), 'utf8')).toBe('Half a fix')
 })
 
-it("ends the chain and keeps the failed attempt's report when its clone can't be handed off", async () => {
+it("ends the chain and keeps the failed attempt's body when its clone can't be handed off", async () => {
   const { tried, report } = await retried(
     (_, model) => (model === 'sonnet' ? 'swap' : 'ok'),
     '{ skill: fix, where: { checks: failing }, model: { claude: [sonnet, opus] }, then: review }',
   )
   expect(tried).toEqual(['fix sonnet'])
   expect(report.results.map((u) => [u.status, u.retried, u.reported, u.reason])).toEqual([
-    ['error', undefined, true, '.away/out in the clone is a symlink'],
+    ['error', undefined, undefined, '.away/out in the clone is a symlink'],
     ['skipped', undefined, undefined, 'acme-api-1 error: .away/out in the clone is a symlink'],
   ])
 })

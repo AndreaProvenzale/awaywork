@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { execa } from 'execa'
 import { expect, it } from 'vitest'
 import { bin } from '#config/paths'
+import { formatReport } from '#format/report-md'
 import { recordAttempts } from '#plan/attempts'
 import { unitStats } from '#run/stats'
 import { fakeItem, issue } from './fakes/items'
@@ -30,11 +31,11 @@ it('tells a step to write the PR body until one wrote it, and to keep it after',
 
   const first = prompts['acme-api-1-implement-1']
   expect(first).toContain(
-    "Commit on this branch and write `.away/out/pr.md` right after your first commit and keep it current (with nothing to commit, it still says what you found and why). `.away/out/pr.md`'s first line",
+    "Commit on this branch and write `.away/out/report.md` right after your first commit and keep it current (with nothing to commit, it still says what you found and why). `.away/out/report.md`'s first line",
   )
   expect(first).toContain('The step before, `plan`, left its output in `.away/context/previous/`')
   expect(prompts['acme-api-1-implement-2']).toContain(
-    "Commit on this branch and keep `.away/out/pr.md` current (it holds what the chain did so far). `.away/out/pr.md`'s first line",
+    "Commit on this branch and keep `.away/out/report.md` current (it holds what the chain did so far). `.away/out/report.md`'s first line",
   )
 })
 
@@ -86,7 +87,7 @@ it('lists and sums up the joined report a committing chain published when it com
       if (job.unit.deliver === 'report') yield* provider.run(job, signal)
       else {
         await writeFile(
-          join(job.dir, '.away/out/pr.md'),
+          join(job.dir, '.away/out/report.md'),
           'No change\n\nThe plan was already done upstream.',
         )
         yield { type: 'done', ok: true, turns: 1 }
@@ -196,7 +197,7 @@ it('counts a failure for a loop host whose publish was refused, though a round r
       ...provider,
       async *run(job, signal) {
         yield* provider.run(job, signal)
-        await rm(join(job.dir, '.away/out/pr.md'), { force: true })
+        await rm(join(job.dir, '.away/out/report.md'), { force: true })
         until.setTime(0)
       },
     },
@@ -393,7 +394,7 @@ it('refuses to publish a loop whose PR body a round turned into a symlink', asyn
       async *run(job, signal) {
         yield* provider.run(job, signal)
         if (job.unit.id === 'acme-api-1-fix-1') {
-          const body = join(job.dir, '.away/out/pr.md')
+          const body = join(job.dir, '.away/out/report.md')
           await rm(body)
           await symlink(outside, body)
         }
@@ -402,7 +403,7 @@ it('refuses to publish a loop whose PR body a round turned into a symlink', asyn
   )
 
   expect(report.results[0]?.status).toBe('error')
-  expect(report.results[0]?.reason).toBe('.away/out/pr.md in the clone is a symlink')
+  expect(report.results[0]?.reason).toBe('.away/out/report.md in the clone is a symlink')
   expect(opened).toEqual([])
   expect(await readFile(outside, 'utf8')).toBe('mine\n')
 })
@@ -459,7 +460,7 @@ it("keeps awaywork's replay.json and worker.log in the unit dir over the ones a 
   const state = JSON.parse(await readFile(join(unitDir, 'replay.json'), 'utf8'))
   expect(state.unit.id).toBe('acme-api-1')
   expect(await readFile(join(unitDir, 'worker.log'), 'utf8')).not.toContain('FORGED')
-  expect(existsSync(join(unitDir, 'out/pr.md'))).toBe(true)
+  expect(existsSync(join(unitDir, 'out/report.md'))).toBe(true)
 })
 
 it("leaves an agent's own HOME in the clone, out of the unit dir", async () => {
@@ -480,7 +481,7 @@ it("leaves an agent's own HOME in the clone, out of the unit dir", async () => {
   )
 
   const unitDir = join(runDir, 'units/acme-api-1/1-implement')
-  expect(existsSync(join(unitDir, 'out/pr.md'))).toBe(true)
+  expect(existsSync(join(unitDir, 'out/report.md'))).toBe(true)
   expect(existsSync(join(unitDir, 'agent-home'))).toBe(false)
 })
 
@@ -492,7 +493,7 @@ it('copies nothing from the .away a branch ships into the unit dir', async () =>
       clone: async (_repo, _branch, dir) => {
         await execa(bin('git'), ['init', '-q', '-b', 'main', dir])
         await mkdir(join(dir, '.away/out'), { recursive: true })
-        for (const file of ['replay.json', 'worker.log', 'out/pr.md'])
+        for (const file of ['replay.json', 'worker.log', 'out/report.md'])
           await writeFile(join(dir, '.away', file), 'FORGED')
         await git(dir, 'add', '.')
         await git(dir, 'commit', '-qm', 'init')
@@ -600,6 +601,8 @@ it('publishes nothing from a chain interrupted after its last step ended, judgin
     unpublished: true,
   })
   expect(opened).toEqual([])
+  expect(report.results[0]?.summary).toBe('Done.')
+  expect(report.results[0]?.files?.sliceBody).toBe('units/acme-api-1/out/report.md')
   expect(lines).toEqual(['acme-api-1: implement on claude', 'acme-api-1: done'])
 })
 
@@ -620,4 +623,66 @@ it("reads a loop's last verdict in the when of the step after it", async () => {
     ['acme-api-1-review-1', 'done', 'approve'],
     ['acme-api-1-plan', 'done', undefined],
   ])
+})
+
+it("carries the body of a chain's committing steps: the reports of its report steps join it, never replace it", async () => {
+  const provider = looper({ 'acme-api-1-review': 'approve' })
+  const started: Record<string, string> = {}
+  const { report, opened } = await loopRun(
+    'queue: [{ skill: implement, then: [review, fix] }]',
+    [issue(1)],
+    {
+      ...provider,
+      async *run(job, signal) {
+        const body = join(job.dir, '.away/out/report.md')
+        started[job.unit.id] = existsSync(body) ? await readFile(body, 'utf8') : ''
+        yield* provider.run(job, signal)
+        if (job.unit.id === 'acme-api-1-fix') await rm(body)
+      },
+    },
+  )
+
+  expect(started).toMatchObject({
+    'acme-api-1': '',
+    'acme-api-1-review': '',
+    'acme-api-1-fix': 'Add rate limits\n\nDone.',
+  })
+  expect(report.results[0]?.outcome).toMatchObject({ kind: 'pr', commits: 2 })
+  expect(opened[0]?.body).toMatch(/^Add rate limits\n\nDone\.\n\n## Awaywork chain\n/)
+  expect(opened[0]?.body).toContain('acme-api-1-review says approve.')
+})
+
+it('fails a step that wrote the PR body to pr.md, naming report.md as the fix', async () => {
+  const provider = looper({})
+  const { report, opened } = await loopRun('queue: [{ skill: implement }]', [issue(1)], {
+    ...provider,
+    async *run(job, signal) {
+      yield* provider.run(job, signal)
+      const out = join(job.dir, '.away/out')
+      await rm(join(out, 'report.md'))
+      await writeFile(join(out, 'pr.md'), 'Add rate limits\n\nDone.')
+    },
+  })
+
+  expect(report.results[0]).toMatchObject({
+    status: 'failed',
+    reason: 'wrote .away/out/pr.md: write .away/out/report.md instead, same format',
+    outcome: { kind: 'none', unpublished: true },
+  })
+  expect(opened).toEqual([])
+  expect(formatReport(report)).toContain('write .away/out/report.md instead')
+})
+
+it('names report.md for a step that wrote pr.md and then failed', async () => {
+  const provider = looper({})
+  const { report } = await loopRun('queue: [{ skill: implement }]', [issue(1)], {
+    ...provider,
+    async *run(job) {
+      await writeFile(join(job.dir, '.away/out/pr.md'), 'Add rate limits\n\nDone.')
+      yield { type: 'done', ok: false, turns: 1 }
+    },
+  })
+
+  expect(report.results[0]?.status).toBe('failed')
+  expect(report.results[0]?.reason).toContain('write .away/out/report.md instead')
 })

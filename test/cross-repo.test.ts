@@ -399,7 +399,7 @@ describe('a cross-repo feature run by run', () => {
         await writeFile(join(job.dir, `${id}.txt`), 'done')
         await git(job.dir, 'add', '.')
         await git(job.dir, 'commit', '-qm', `Implement ${id}`)
-        await writeFile(join(job.dir, '.away/out/pr.md'), `Implement ${id}\n\nDone.`)
+        await writeFile(join(job.dir, '.away/out/report.md'), `Implement ${id}\n\nDone.`)
         yield { type: 'done', ok: true, turns: 1 }
       },
     }

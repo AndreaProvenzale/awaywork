@@ -61,7 +61,7 @@ export function acmeRun(): RunReport {
         summary: 'Retries the flaky upload test instead of sleeping.',
         files: {
           log: 'units/acme-api-1/1-fix/worker.log',
-          sliceBody: 'units/acme-api-1/out/pr.md',
+          sliceBody: 'units/acme-api-1/out/report.md',
         },
       },
     ],

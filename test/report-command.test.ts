@@ -169,7 +169,7 @@ describe('report command', () => {
       summary: 'No code changes: the red check is flaky.',
       files: {
         log: 'units/acme-api-1/1-fix/worker.log',
-        sliceBody: 'units/acme-api-1/out/pr.md',
+        sliceBody: 'units/acme-api-1/out/report.md',
       } satisfies StepFiles,
     }
     const waiting = { item: githubPr(3), kind: 'waiting_for_review', reason: 'r' }
@@ -215,7 +215,7 @@ describe('report command', () => {
     const planned = { unit: { id: 'acme-api-1', skill: 'fix', items: [item] } }
     const files = {
       log: 'units/acme-api-1/1-fix/worker.log',
-      sliceBody: 'units/acme-api-1/out/pr.md',
+      sliceBody: 'units/acme-api-1/out/report.md',
     }
     const result = {
       planned,

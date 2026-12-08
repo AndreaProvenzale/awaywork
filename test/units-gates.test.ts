@@ -98,12 +98,12 @@ it('opens a deliver: pr PR as a draft when its verify failed, ready for review w
 
 it("doesn't write a failed verify through a link it left for the PR body", async () => {
   const outside = await mkdtemp(join(tmpdir(), 'awaywork-outside-'))
-  await writeFile(join(outside, 'pr.md'), 'mine\n')
+  await writeFile(join(outside, 'report.md'), 'mine\n')
   const { body } = await verified(
     `verify: 'rm -r .away/out && ln -s ${outside} .away/out && false'`,
   )
   expect(body).toBe('')
-  expect(await readFile(join(outside, 'pr.md'), 'utf8')).toBe('mine\n')
+  expect(await readFile(join(outside, 'report.md'), 'utf8')).toBe('mine\n')
 })
 
 it('opens a deliver: pr PR as a draft when a gate fired, its card first in the body', async () => {
@@ -119,9 +119,9 @@ it('opens a deliver: pr PR as a draft when a gate fired, its card first in the b
 })
 
 it("runs a PR rule's own gates with the top-level and repo ones, every command reading the diff and what the steps left", async () => {
-  const title = 'head -1 "$AWAYWORK_OUT_DIR/pr.md"; exit 1'
+  const title = 'head -1 "$AWAYWORK_OUT_DIR/report.md"; exit 1'
   const diff =
-    'git diff --name-only "$AWAYWORK_FROM" HEAD; test -w "$AWAYWORK_OUT_DIR/pr.md" && echo writable; exit 1'
+    'git diff --name-only "$AWAYWORK_FROM" HEAD; test -w "$AWAYWORK_OUT_DIR/report.md" && echo writable; exit 1'
   const { body, outcome } = await verified(
     `gates: { repo: { command: '${title}' } }`,
     `pr, gates: { ids: { changed: '*.txt' }, own: { command: '${diff}' }, ok: { command: 'true' } }`,
@@ -137,11 +137,11 @@ it("runs a PR rule's own gates with the top-level and repo ones, every command r
 })
 
 it("restores what the steps left in .away/out/ after a PR's gates: a command's writes reach neither the body nor the kept files", async () => {
-  const meddle = 'cd .away/out && echo HACK >> pr.md && echo x > added.txt; echo no; exit 1'
+  const meddle = 'cd .away/out && echo HACK >> report.md && echo x > added.txt; echo no; exit 1'
   const { body, out, outcome } = await verified('', `pr, gates: { own: { command: '${meddle}' } }`)
   expect(outcome).toMatchObject({ kind: 'pr', draft: 'gate own fired' })
   expect(body).not.toContain('HACK')
-  expect(await readFile(join(out, 'pr.md'), 'utf8')).not.toContain('HACK')
+  expect(await readFile(join(out, 'report.md'), 'utf8')).not.toContain('HACK')
   expect(await readdir(out)).not.toContain('added.txt')
 })
 
@@ -237,12 +237,12 @@ it("fires a gate whose command the PR changed, and one that can't run", async ()
 
 it("doesn't write the card through a link a gate's command left for the PR body", async () => {
   const outside = await mkdtemp(join(tmpdir(), 'awaywork-outside-'))
-  await writeFile(join(outside, 'pr.md'), 'mine\n')
+  await writeFile(join(outside, 'report.md'), 'mine\n')
   const { body } = await verified(
     `gates: { swap: { command: 'rm -r .away/out && ln -s ${outside} .away/out && false' } }`,
   )
   expect(body).toBe('')
-  expect(await readFile(join(outside, 'pr.md'), 'utf8')).toBe('mine\n')
+  expect(await readFile(join(outside, 'report.md'), 'utf8')).toBe('mine\n')
 })
 
 it('pushes onto your PR when a gate fired, with the card atop the summary in the report', async () => {
@@ -347,7 +347,7 @@ async function gated(
       const body = await act(job.dir, job.unit.skill, job.env)
       const text = typeof body === 'string' ? body : `${job.unit.skill}\n\nDone.`
       // A gate's judge only reports.
-      if (job.unit.deliver !== 'report') await writeFile(join(job.dir, '.away/out/pr.md'), text)
+      if (job.unit.deliver !== 'report') await writeFile(join(job.dir, '.away/out/report.md'), text)
       yield { type: 'done', ok: true, turns: 1 }
     },
   })
@@ -575,7 +575,7 @@ it("drafts a deliver: pr PR when its judge fires, the report's lines in the card
     `${riskGate}\nqueue: [{ skill: implement, deliver: pr }]`,
     judgedBy(async (dir) => {
       prompt = await readFile(join(dir, '.away/prompt.md'), 'utf8')
-      left = await readFile(join(dir, '.away/context/out/pr.md'), 'utf8')
+      left = await readFile(join(dir, '.away/context/out/report.md'), 'utf8')
       await verdict('fires', '- VAT rounding moved from the invoice total to each line\n')(dir)
     }),
   )
@@ -614,7 +614,7 @@ it('drops what the judge changed and fires its gate, publishing the steps’ com
     `${riskGate}\nqueue: [{ skill: implement, deliver: pr }]`,
     judgedBy(async (dir) => {
       await commitFile(dir, 'src/judged.ts', 'x')
-      await writeFile(join(dir, '.away/out/pr.md'), 'implement\n\nReviewed: safe.')
+      await writeFile(join(dir, '.away/out/report.md'), 'implement\n\nReviewed: safe.')
       await writeFile(join(dir, 'src/app.ts'), 'y')
       await verdict('clear')(dir)
     }),

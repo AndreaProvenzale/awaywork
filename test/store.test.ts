@@ -864,7 +864,7 @@ describe('read-back', () => {
         await writeFile(join(job.dir, 'a.txt'), 'a')
         await git(job.dir, 'add', 'a.txt')
         await git(job.dir, 'commit', '-qm', 'a')
-        await writeFile(join(job.dir, '.away/out/pr.md'), 'Add a\n\nDone.')
+        await writeFile(join(job.dir, '.away/out/report.md'), 'Add a\n\nDone.')
         await writeFile(join(job.dir, '.away/out/shot.png'), 'png')
         yield { type: 'done', ok: true, turns: 1 }
       },

@@ -6,7 +6,7 @@ import { bin } from '#config/paths'
 import type { Forge, Unit } from '#core/types'
 import { type Left, type Pin, trailerKey } from '#posts/footer'
 import { counted } from '#util/text'
-import { outputFile, readOutput, refuseSymlinks, WORK_DIR, writeOutput } from '#worker/clone/files'
+import { readOutput, refuseSymlinks, reportFile, WORK_DIR, writeOutput } from '#worker/clone/files'
 import type { Held, Publisher } from './slice'
 
 export type Outcome =
@@ -57,10 +57,10 @@ const git = async (dir: string, ...args: string[]) =>
 /**
  * Delivers a finished unit: a PR only with commits, a PR body and a branch new to the remote, a draft
  * unless it's `deliver: pr` and nothing left it `notReady`, its footer recording what it left a later run when `held`;
- * a push only with commits, a summary in `pr.md`, and a fast-forward onto the developer's own PR branch;
+ * a push only with commits, a summary in `report.md`, and a fast-forward onto the developer's own PR branch;
  * no merge among the commits, but on a merging unit only the merge of the PR's base awaywork made itself, the unit's `merged`;
  * on a unit that resumes awaywork's own draft, a fast-forward onto its branch, with or without commits, its body
- * rewritten from `pr.md` and the draft marked ready once nothing holds it, as a new PR would open.
+ * rewritten from `report.md` and the draft marked ready once nothing holds it, as a new PR would open.
  * The unit's commits are those after `start`, the commit its clone held before any worker ran; nothing goes out while
  * the body or a commit holds a value `leaked` names.
  * Git reads the clone only to fetch its HEAD into a repo of awaywork's own, so the clone's
@@ -79,8 +79,8 @@ export async function publish(
   pins?: Pin[],
 ): Promise<Outcome> {
   const out = `${WORK_DIR}/out`
-  const file = join(dir, out, outputFile[unit.deliver])
-  await refuseSymlinks(dir, [`${out}/${outputFile[unit.deliver]}`, `${out}/diff.patch`])
+  const file = join(dir, out, reportFile)
+  await refuseSymlinks(dir, [`${out}/${reportFile}`, `${out}/diff.patch`])
   const text = (await readOutput(file)).trim()
   if (unit.deliver === 'report')
     return text ? { kind: 'report', text } : { kind: 'none', reason: 'no report written' }

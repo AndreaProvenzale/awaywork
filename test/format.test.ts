@@ -216,7 +216,7 @@ queue: [{ skill: fix, where: { checks: failing } }]
           summary: 'Ran the tests.',
           files: {
             log: 'units/acme-api-1/1-fix/worker.log',
-            sliceBody: 'units/acme-api-1/out/pr.md',
+            sliceBody: 'units/acme-api-1/out/report.md',
           },
         },
       ],
@@ -239,7 +239,10 @@ queue: [{ skill: fix, where: { checks: failing } }]
     expect(parsed.results[0]).toMatchObject({
       outcome: { url: 'https://github.com/acme/api/pull/9' },
       summary: 'Ran the tests.',
-      files: { log: 'units/acme-api-1/1-fix/worker.log', sliceBody: 'units/acme-api-1/out/pr.md' },
+      files: {
+        log: 'units/acme-api-1/1-fix/worker.log',
+        sliceBody: 'units/acme-api-1/out/report.md',
+      },
     })
     expect(json).not.toContain('PRIVATE')
   })

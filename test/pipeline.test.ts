@@ -181,7 +181,7 @@ the.agent = {
       }
       await git(job.dir, 'add', '.')
       await git(job.dir, 'commit', '-qm', `${skill} ${task}`)
-      await out('pr.md', `${skill} ${task}\n\nDone.`)
+      await out('report.md', `${skill} ${task}\n\nDone.`)
     }
     if (skill === 'plan') {
       await out('report.md', 'VAT export: the endpoint, its button, then the web screen.')

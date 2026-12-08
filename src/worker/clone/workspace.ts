@@ -22,7 +22,7 @@ import { taskMarkdown } from '#tasks/fanout'
 import type { Judged } from '#worker/deliver/gates'
 import { serveRefusal } from '#worker/process/serve'
 import { gitConfigFile, gitEntries, writeConfigFile } from './env'
-import { outputFile, readOutput, refuseSymlinks, WORK_DIR, writeOutput } from './files'
+import { readOutput, refuseSymlinks, reportFile, reportsOnly, WORK_DIR, writeOutput } from './files'
 import { assemblePrompt, unitSection } from './prompt'
 
 /** Where a repo keeps skills for Claude Code, Codex and Cursor, searched for extra skills after the built-ins. */
@@ -68,6 +68,8 @@ export interface WorkspaceInput {
   /** The rule's steps, e.g. `implement → loop(review ⇄ address-review)`, when it has more than one. */
   chain?: string
   loop?: LoopRound
+  /** The chain's PR body so far, which a step that commits finds in `out/`. */
+  body?: string
   /** A replay: the clone starts at `commit` and its context is copied from a past run's `context/`, with no source asked. */
   replay?: { commit: string; context: string }
   /** A gate's judge of what the steps left, copied to `out`, and of the chain's commits since `from`, if any: its unit is `untrusted`, as the agent wrote the clone. */
@@ -127,6 +129,7 @@ export async function prepareWorkspace(w: WorkspaceInput): Promise<string> {
   }
   const work = join(dir, WORK_DIR)
   await mkdir(join(work, 'out'), { recursive: true })
+  if (w.body && !reportsOnly(unit.deliver)) await writeOutput(join(work, 'out', reportFile), w.body)
   if (!w.reuse) {
     await writeGitConfig(dir, w.ctx.env)
     await appendFile(join(dir, '.git', 'info', 'exclude'), `/${WORK_DIR}/\n`)
@@ -180,7 +183,7 @@ export async function prepareWorkspace(w: WorkspaceInput): Promise<string> {
   const previous = join(work, 'context', 'previous')
   if (!w.replay) await rm(previous, { recursive: true, force: true })
   if ((w.previous?.earlierRun || w.previous?.left) && !w.replay)
-    await cp(join(w.previous.out, outputFile.report), join(previous, outputFile.report))
+    await cp(join(w.previous.out, reportFile), join(previous, reportFile))
   else if (w.previous && !w.replay) await cp(w.previous.out, previous, { recursive: true })
 
   const read = (path: string) => readFile(resolve(w.configDir, path), 'utf8')

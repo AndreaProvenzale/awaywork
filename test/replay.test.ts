@@ -50,7 +50,7 @@ async function pastRun(extra = '', env: NodeJS.ProcessEnv = {}) {
       await writeFile(join(job.dir, 'fix.txt'), 'fixed')
       await git(job.dir, 'add', 'fix.txt')
       await git(job.dir, 'commit', '-qm', 'Fix the build')
-      await writeFile(join(job.dir, '.away/out/pr.md'), 'Fix\n\nBody')
+      await writeFile(join(job.dir, '.away/out/report.md'), 'Fix\n\nBody')
       yield { type: 'done', ok: true, turns: 1 }
     },
   }
@@ -102,7 +102,7 @@ it('replays a unit on its base commit and saved context, and publishes nothing',
   expect((await git(result.dir, 'rev-parse', 'HEAD~1')).stdout).toBe(base)
   expect((await git(result.dir, 'branch', '--show-current')).stdout).toBe('away/acme-api-1')
   expect(existsSync(join(result.dir, '.away/context/acme-api-1'))).toBe(true)
-  expect(await readFile(join(result.out, 'pr.md'), 'utf8')).toMatch(/^Fix/)
+  expect(await readFile(join(result.out, 'report.md'), 'utf8')).toMatch(/^Fix/)
   expect(prompts).toHaveLength(2)
   expect(forge.branches).toEqual(pushed)
 })

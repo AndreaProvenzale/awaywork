@@ -129,8 +129,8 @@ notify: { command: 'true', secrets: [NTFY_TOPIC] }
   ]
   expect(envs.map((env) => Object.keys(env))).toEqual([seen, seen])
   const unitDir = join(runDir, 'units', 'acme-api-1', '1-fix')
-  expect(await readFile(join(unitDir, 'out/pr.md'), 'utf8')).toMatch(/^Fix the build/)
-  expect(await readFile(join(runDir, 'units/acme-api-1/out/pr.md'), 'utf8')).toMatch(
+  expect(await readFile(join(unitDir, 'out/report.md'), 'utf8')).toMatch(/^Fix the build/)
+  expect(await readFile(join(runDir, 'units/acme-api-1/out/report.md'), 'utf8')).toMatch(
     /^Fix the build/,
   )
   expect(await readFile(join(unitDir, 'worker.log'), 'utf8')).toMatch(/Z working\n/)
@@ -376,7 +376,7 @@ it('stops a unit still running at the window end and publishes what it left', as
       await writeFile(join(job.dir, 'fix.txt'), 'half')
       await git(job.dir, 'add', 'fix.txt')
       await git(job.dir, 'commit', '-qm', 'Start the fix')
-      await writeFile(join(job.dir, '.away/out/pr.md'), 'Start the fix\n\nUnfinished.')
+      await writeFile(join(job.dir, '.away/out/report.md'), 'Start the fix\n\nUnfinished.')
       vi.setSystemTime(until)
       if (!signal.aborted) await new Promise((ok) => signal.addEventListener('abort', ok))
       yield { type: 'done', ok: false, turns: 1 }
@@ -522,8 +522,9 @@ queue: [{ skill: implement, where: { type: issue }, then: review }]
         await writeFile(join(job.dir, 'fix.txt'), 'fixed')
         await git(job.dir, 'add', 'fix.txt')
         await git(job.dir, 'commit', '-qm', 'Add rate limits')
-        await writeFile(join(out, 'pr.md'), 'Add rate limits\n\nRan the tests.')
-      } else await writeFile(join(out, 'pr.md'), 'No change\n\n## Triage\nThe red check is flaky.')
+        await writeFile(join(out, 'report.md'), 'Add rate limits\n\nRan the tests.')
+      } else
+        await writeFile(join(out, 'report.md'), 'No change\n\n## Triage\nThe red check is flaky.')
       yield { type: 'done', ok: true, turns: 2 }
     },
   }
@@ -561,7 +562,11 @@ queue: [{ skill: implement, where: { type: issue }, then: review }]
       },
     ],
     ['acme-api-5-review', 'done', 'a report'],
-    ['acme-api-6', 'done', { kind: 'none', reason: 'nothing' }],
+    [
+      'acme-api-6',
+      'done',
+      { kind: 'report', text: 'No change\n\n## Triage\nThe red check is flaky.' },
+    ],
     ['acme-api-6-review', 'skipped', 'acme-api-6 committed nothing'],
   ])
   expect(report.results.map((u) => u.passedOver)).toEqual([undefined, undefined, undefined, true])
@@ -572,15 +577,12 @@ queue: [{ skill: implement, where: { type: issue }, then: review }]
       {
         log: `${five}/1-implement/worker.log`,
         diff: `${five}/1-implement/out/diff.patch`,
-        sliceBody: `${five}/out/pr.md`,
+        sliceBody: `${five}/out/report.md`,
         sliceDiff: `${five}/out/diff.patch`,
       },
     ],
     ['Approve.', { log: `${five}/2-review/worker.log`, report: `${five}/2-review/out/report.md` }],
-    [
-      'The red check is flaky.',
-      { log: `${six}/1-implement/worker.log`, sliceBody: `${six}/out/pr.md` },
-    ],
+    ['No change', { log: `${six}/1-implement/worker.log`, sliceBody: `${six}/out/report.md` }],
     [undefined, undefined],
   ])
   const review = seen[1]
