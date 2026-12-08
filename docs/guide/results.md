@@ -6,7 +6,7 @@ description: Where a unit's results go and who sees them, in four families (comm
 
 A run is done and you want to know what it left, where, and who it pinged. A unit leaves commits or a report, plus files. Commits become a PR. A report goes into the morning report, and onto the item when the rule posts. The files a PR or a post pins go to the [store](./workflows/files.md#the-store) when you set one. The model writes the content, the config picks the destination, and awaywork or your own [notify](#notify) hook does the write, never the model. The integrity rules in [Safety](./safety/publishes.md) never move. How far a result reaches is your call per rule, quiet by default.
 
-A PR, or a post that waits, is a proposal you decide on: you merge the PR, or `approve` the post. [`on_done`](./config/queue-rules.md#on-done) fires once the PR opens or the push lands, and on a post once it's posted; only a report post that waits holds its move until you `approve`. A plan is a report whose `plan.yml` fans out once you approve it, or once it goes ahead under `wait: false`. `deliver` is what the rule hands over:
+A unit's output falls in four families. A PR, or a post that waits, is a proposal you decide on: you merge the PR, or `approve` the post. [`on_done`](./config/queue-rules.md#on-done) fires once the PR opens or the push lands, and on a post once it's posted; only a report post that waits holds its move until you `approve`. A plan is a report whose `plan.yml` fans out once you approve it, or once it goes ahead under `wait: false`. `deliver` is what the rule hands over:
 
 | Family | What it is | Set by |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ A PR's body gets its items' [`link`](./config/repos.md#linking-prs) lines and a 
 
 ## Commits
 
-`deliver: draft_pr` (default), `pr` and `push` hand over what the chain committed; [Each `deliver`](#each-deliver) has all the values. A chain that committed nothing reports its `report.md` instead, unless a report step left one or it asked.
+`deliver: draft_pr` (default), `pr` and `push` hand over what the chain committed; [Each `deliver`](#each-deliver) has all the values. A chain that committed nothing reports its `report.md` instead, unless a report step left one, or the committing step said `ask` or `continue` or wrote `questions.md`.
 
 - **Ready PRs:** [`deliver: pr`](#each-deliver). A draft a later run [finishes](./workflows/questions.md#continue) turns ready.
 - **[Task PRs](./workflows/tasks.md):** each approved task opens its own PR, per its `planned` rule's `deliver`, in the card's repo or [another](./workflows/tasks.md#across-repos) the config names, with `Part of <card>` instead of `Closes`.
