@@ -37,7 +37,7 @@ export const removedKeys: Record<string, string> = {
   'limits.plan_tasks':
     'plan_tasks was removed: it goes on the deliver: plan rule, e.g. { skill: plan, deliver: plan, plan_tasks: 8 }',
   'queue.post':
-    "post was removed: a post's style follows the store, a summary with pinned files with one, the report inline without; whether it posts stays with wait and on_done: { comment: result }",
+    "post was removed: a post's style follows the store, a summary with pinned files with one, the report inline without; whether it posts stays with wait, the rule's gates and on_done: { comment: result }",
   'providers.budget':
     'budget was removed: the top-level budget applies to every provider; a different budget takes a second config',
 }
