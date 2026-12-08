@@ -24,8 +24,7 @@ const pusher: Provider = {
       await git(job.dir, 'add', `${job.unit.id}.txt`)
       await git(job.dir, 'commit', '-qm', `Work on ${job.unit.id}`)
     }
-    const file = job.unit.deliver === 'report' ? 'report.md' : 'pr.md'
-    await writeFile(join(job.dir, '.away/out', file), `Work on ${job.unit.id}\n\nDone.`)
+    await writeFile(join(job.dir, '.away/out/report.md'), `Work on ${job.unit.id}\n\nDone.`)
     yield { type: 'done', ok: true, turns: 1 }
   },
 }
@@ -44,10 +43,10 @@ it("runs notify's unit event once per step with its own output and its chain's P
   ])
   expect((await readFile(out, 'utf8')).split('\n')).toEqual([
     expect.stringMatching(
-      /^unit acme-api-1 done \|\/.+\/run\/units\/acme-api-1\/1-fix\/out\/pr\.md$/,
+      /^unit acme-api-1 done \|\/.+\/run\/units\/acme-api-1\/1-fix\/out\/report\.md$/,
     ),
     expect.stringMatching(
-      /^unit acme-api-1-implement done \|\/.+\/run\/units\/acme-api-1\/2-implement\/out\/pr\.md$/,
+      /^unit acme-api-1-implement done \|\/.+\/run\/units\/acme-api-1\/2-implement\/out\/report\.md$/,
     ),
     expect.stringMatching(
       /^unit acme-api-2 done \|\/.+\/run\/units\/acme-api-2\/1-plan\/out\/report\.md$/,
@@ -140,13 +139,13 @@ notify:
   const lines = (await readFile(out, 'utf8')).trim().split('\n').slice(0, 5)
   expect(lines).toEqual([
     expect.stringMatching(
-      `^acme-api-1 done ${pr}\\|/.+/units/acme-api-1/1-implement/out/pr\\.md\\|\\|/.+/units/acme-api-1/1-implement/out\\|acme/api#1$`,
+      `^acme-api-1 done ${pr}\\|/.+/units/acme-api-1/1-implement/out/report\\.md\\|\\|/.+/units/acme-api-1/1-implement/out\\|acme/api#1$`,
     ),
     expect.stringMatching(
       `^acme-api-1-review-1 done ${pr}\\|/.+/units/acme-api-1/2-review/out/report\\.md\\|changes\\|/.+/units/acme-api-1/2-review/out\\|acme/api#1$`,
     ),
     expect.stringMatching(
-      `^acme-api-1-fix-1 done ${pr}\\|/.+/units/acme-api-1/3-fix/out/pr\\.md\\|\\|/.+/units/acme-api-1/3-fix/out\\|acme/api#1$`,
+      `^acme-api-1-fix-1 done ${pr}\\|/.+/units/acme-api-1/3-fix/out/report\\.md\\|\\|/.+/units/acme-api-1/3-fix/out\\|acme/api#1$`,
     ),
     expect.stringMatching(
       `^acme-api-1-review-2 done ${pr}\\|/.+/units/acme-api-1/4-review/out/report\\.md\\|approve\\|/.+/units/acme-api-1/4-review/out\\|acme/api#1$`,
@@ -155,11 +154,11 @@ notify:
       `^acme-api-1-plan done ${pr}\\|/.+/units/acme-api-1/5-plan/out/report\\.md\\|\\|/.+/units/acme-api-1/5-plan/out\\|acme/api#1$`,
     ),
   ])
-  const reports = lines.flatMap((line) =>
-    line.split('|')[1]?.match(/report\.md$/) ? [line.split('|')[1] as string] : [],
-  )
+  const reports = lines.map((line) => line.split('|')[1] as string)
   expect(await Promise.all(reports.map((file) => readFile(file, 'utf8')))).toEqual([
+    'Add rate limits\n\nDone.',
     'acme-api-1-review-1 says changes.',
+    'Add rate limits\n\nDone.',
     'acme-api-1-review-2 says approve.',
     'acme-api-1-plan says nothing.',
   ])

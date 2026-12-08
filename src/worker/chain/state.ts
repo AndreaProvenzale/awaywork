@@ -50,6 +50,8 @@ export interface ChainState {
   // Where the chain's commits start in the clone.
   from?: string
   previous?: Previous
+  // The PR body, or push summary, the chain's committing steps left in their report.md.
+  body?: string
   verdict?: string
   // The merge commit awaywork made itself, the one head a merging unit may push.
   merged?: string

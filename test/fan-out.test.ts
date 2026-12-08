@@ -992,7 +992,7 @@ it('fans out, merges one task, re-plans on the closed one, and needs you once al
         await writeFile(join(job.dir, `${job.unit.id}.txt`), 'done')
         await git(job.dir, 'add', '.')
         await git(job.dir, 'commit', '-qm', `Implement ${job.unit.id}`)
-        await writeFile(join(out, 'pr.md'), `Implement ${job.unit.id}\n\nDone.`)
+        await writeFile(join(out, 'report.md'), `Implement ${job.unit.id}\n\nDone.`)
       }
       yield { type: 'done', ok: true, turns: 1 }
     },
@@ -1204,7 +1204,7 @@ describe('a card carrying a plan', () => {
         await writeFile(join(job.dir, `${job.unit.id}.txt`), 'done')
         await git(job.dir, 'add', '.')
         await git(job.dir, 'commit', '-qm', `Implement ${job.unit.id}`)
-        await writeFile(join(job.dir, '.away/out/pr.md'), `Implement ${job.unit.id}\n\nDone.`)
+        await writeFile(join(job.dir, '.away/out/report.md'), `Implement ${job.unit.id}\n\nDone.`)
         yield { type: 'done', ok: true, turns: 1 }
       },
     }

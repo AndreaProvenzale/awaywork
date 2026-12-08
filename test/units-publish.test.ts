@@ -32,7 +32,7 @@ it("starts each of a repo's draft PRs from the default branch, not on this run's
         await writeFile(join(job.dir, `${job.unit.id}.txt`), 'done')
         await git(job.dir, 'add', '.')
         await git(job.dir, 'commit', '-qm', `Implement ${job.unit.id}`)
-        await writeFile(join(job.dir, '.away/out/pr.md'), `Implement ${job.unit.id}\n\nDone.`)
+        await writeFile(join(job.dir, '.away/out/report.md'), `Implement ${job.unit.id}\n\nDone.`)
       }
       yield { type: 'done', ok: true, turns: 1 }
     },
@@ -182,7 +182,7 @@ queue:
   expect(files.stdout.split('\n')).toEqual(['acme-api-3.txt'])
 })
 
-it('pushes a chain onto your own PR once, with its summary in pr.md and setup run once', async () => {
+it('pushes a chain onto your own PR once, with its summary in report.md and setup run once', async () => {
   const root = await mkdtemp(join(tmpdir(), 'awaywork-push-'))
   const { origin, opened, forge } = await originForge(root)
   await git(origin, 'branch', 'feature-1')
@@ -251,10 +251,10 @@ repos:
   const setup = await readFile(join(root, 'run/units/acme-api-1/2-implement/setup.txt'), 'utf8')
   expect(setup).toBe('npm\n')
   expect(prompts[0]).toContain(
-    "Deliver: commits pushed onto `feature-1`, the developer's own pull request. Commit on this branch and write `.away/out/pr.md` right after your first commit and keep it current (with nothing to commit, it still says what you found and why), a summary for the developer: without it nothing is pushed.",
+    "Deliver: commits pushed onto `feature-1`, the developer's own pull request. Commit on this branch and write `.away/out/report.md` right after your first commit and keep it current (with nothing to commit, it still says what you found and why), a summary for the developer: without it nothing is pushed.",
   )
   expect(prompts[1]).toContain(
-    'Commit on this branch and keep `.away/out/pr.md` current (it holds what the chain did so far), a summary for the developer: without it nothing is pushed.',
+    'Commit on this branch and keep `.away/out/report.md` current (it holds what the chain did so far), a summary for the developer: without it nothing is pushed.',
   )
   const text = formatReport(report)
   expect(text).toContain(
@@ -316,7 +316,7 @@ queue:
   ])
 })
 
-it('leaves a pushed chain unpublished without a summary in pr.md', async () => {
+it('leaves a pushed chain unpublished without a summary in report.md', async () => {
   const root = await mkdtemp(join(tmpdir(), 'awaywork-push-bare-'))
   const { origin, forge } = await originForge(root)
   await git(origin, 'branch', 'feature-1')
@@ -335,7 +335,7 @@ queue: [{ skill: fix, deliver: push, then: review }]
     ...committer,
     async *run(job, signal) {
       yield* committer.run(job, signal)
-      if (job.unit.deliver === 'push') await writeFile(join(job.dir, '.away/out/pr.md'), ' \n')
+      if (job.unit.deliver === 'push') await writeFile(join(job.dir, '.away/out/report.md'), ' \n')
     },
   }
   const report = await runUnits({
@@ -384,7 +384,7 @@ queue: [{ skill: fix, deliver: push }]
     ...committer,
     async *run(job, signal) {
       yield* committer.run(job, signal)
-      await writeFile(join(job.dir, '.away/out/pr.md'), `${first}${rest}`)
+      await writeFile(join(job.dir, '.away/out/report.md'), `${first}${rest}`)
     },
   }
   const report = await runUnits({
@@ -405,7 +405,7 @@ queue: [{ skill: fix, deliver: push }]
 
   expect(report.results[0]?.outcome?.kind).toBe('pushed')
   expect(report.results[0]?.summary).toBe(first)
-  expect(report.results[0]?.files?.sliceBody).toBe('units/acme-api-1/out/pr.md')
+  expect(report.results[0]?.files?.sliceBody).toBe('units/acme-api-1/out/report.md')
 })
 
 it("lists a slice's PR body and sums it up when its publish fails", async () => {
@@ -445,7 +445,7 @@ it("lists a slice's PR body and sums it up when its publish fails", async () => 
   expect(result?.outcome).toBeUndefined()
   expect(result?.files).toMatchObject({
     log: 'units/acme-api-1/1-implement/worker.log',
-    sliceBody: 'units/acme-api-1/out/pr.md',
+    sliceBody: 'units/acme-api-1/out/report.md',
   })
 })
 
@@ -495,7 +495,7 @@ queue: [{ skill: fix, deliver: push }]
     outcome: { kind: 'none', reason: 'feature-1 moved, not pushed', unpublished: true },
   })
   expect(formatReport(report)).toContain('feature-1 moved, not pushed')
-  expect(await readFile(join(runDir, 'units/acme-api-1/out/pr.md'), 'utf8')).toContain(
+  expect(await readFile(join(runDir, 'units/acme-api-1/out/report.md'), 'utf8')).toContain(
     'Work on acme-api-1',
   )
   expect((await git(origin, 'log', '--format=%s', 'feature-1')).stdout).toBe('moved\ninit')

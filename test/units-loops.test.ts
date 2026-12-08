@@ -85,7 +85,7 @@ queue:
   expect(await readFile(join(runDir, 'units/acme-api-1/4-review/out/report.md'), 'utf8')).toBe(
     'acme-api-1-review-2 says approve.',
   )
-  expect(await readFile(join(runDir, 'units/acme-api-1/out/pr.md'), 'utf8')).toContain(
+  expect(await readFile(join(runDir, 'units/acme-api-1/out/report.md'), 'utf8')).toContain(
     '## Awaywork chain',
   )
   expect(prompts[2]).toContain(
@@ -278,8 +278,8 @@ queue:
   ])
   // Reviews commit nothing: the check runs once per commit.
   expect(await readFile(count, 'utf8')).toBe('run\nrun\nrun\n')
-  expect(seen['acme-api-1-fix-1']).toEqual(['check.log', 'pr.md', 'report.md'])
-  expect(seen['acme-api-1-review-2']).toEqual(['check.log', 'diff.patch', 'pr.md'])
+  expect(seen['acme-api-1-fix-1']).toEqual(['check.log', 'report.md'])
+  expect(seen['acme-api-1-review-2']).toEqual(['check.log', 'diff.patch', 'report.md'])
   const log = await readFile(join(root, 'run/units/acme-api-1/2-review/out/check.log'), 'utf8')
   expect(log).toMatch(/^\$ echo "run\$GIT_ASKPASS" >> "\$COUNT"; test -e acme-api-1-fix-2\.txt\n/)
   expect(log).toMatch(/\nfailed: Command failed with exit code 1: .*\n$/)
@@ -483,7 +483,7 @@ queue:
     ],
   ])
   expect(opened.map((pr) => [pr.head, pr.base])).toEqual([['away/acme-api-1', '']])
-  expect(seen['acme-api-1-plan']).toEqual(['pr.md', 'report.md', 'verdict', 'when.log'])
+  expect(seen['acme-api-1-plan']).toEqual(['report.md', 'verdict', 'when.log'])
   const prompt = await readFile(join(root, 'run/units/acme-api-1/3-plan/prompt.md'), 'utf8')
   expect(prompt).toContain('Before you started, awaywork ran `test -e acme-api-1.txt`')
   const attempts = recordAttempts({}, report)

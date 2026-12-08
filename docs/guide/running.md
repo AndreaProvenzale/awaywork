@@ -239,7 +239,7 @@ $ awaywork report --unit 2
   result  nothing
   item    https://github.com/acme/web/pull/3
   files   ~/.local/state/awaywork/runs/20261019-220012/units/acme-web-3/1-fix/worker.log
-          ~/.local/state/awaywork/runs/20261019-220012/units/acme-web-3/out/pr.md
+          ~/.local/state/awaywork/runs/20261019-220012/units/acme-web-3/out/report.md
 
 Fix the billing page build
 [...]

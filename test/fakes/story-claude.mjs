@@ -40,7 +40,7 @@ if (skill === 'plan') {
   // Only api's commits run the sandbox's CI, which a later task waits on.
   const ci = task === 'api' ? '' : ' [skip ci]'
   commit(resumed ? `story/${unit}-more.md` : file, `${task}\n`, `${task}: step${ci}`)
-  out('pr.md', `Story ${task}\n\nDone.`)
+  out('report.md', `Story ${task}\n\nDone.`)
   out('status', goesOn && !resumed ? 'continue\n' : 'done\n')
 }
 // A real run reports its quota mid-stream, before the result.
