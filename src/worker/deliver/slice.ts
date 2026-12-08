@@ -5,9 +5,9 @@ import { MAX_ATTEMPTS } from '#plan/attempts'
 import { footerItems, hasTrailer, type Left, type Pin } from '#posts/footer'
 import { describeLoop, type OpenLoop } from '#worker/chain/loop'
 import {
-  outputFile,
   readOutput,
   refuseSymlinks,
+  reportFile,
   reportsOnly,
   WORK_DIR,
   writeOutput,
@@ -128,8 +128,8 @@ export async function publishSlice(
     const gated = describeFired(fired)
     const card = ran && (posts || gated) ? gatesSection(ran, fired) : ''
     const text = card ? `${card}\n\n${joined}` : joined
-    await refuseSymlinks(dir, [`${WORK_DIR}/out/${outputFile.report}`])
-    await writeOutput(join(out, outputFile.report), `${text}\n`)
+    await refuseSymlinks(dir, [`${WORK_DIR}/out/${reportFile}`])
+    await writeOutput(join(out, reportFile), `${text}\n`)
     const last = reports.at(-1)
     if (deliver === 'pending_review' && last)
       return failedStep
@@ -143,18 +143,18 @@ export async function publishSlice(
       ...(ran && { gates: { ran, ...(gated && { fired: gated }), card } }),
     }
   }
-  await refuseSymlinks(dir, [`${WORK_DIR}/out/${outputFile[deliver]}`])
-  await appendChainNotes(join(out, outputFile[deliver]), reports, Object.values(loops))
+  await refuseSymlinks(dir, [`${WORK_DIR}/out/${reportFile}`])
+  await appendChainNotes(join(out, reportFile), reports, Object.values(loops))
   const checked = unit.resume?.from ?? from
   const failed = await verify(deps, unit, dir, checked)
   // A resolved merge's gates read only what the worker wrote on top of git's automatic merge.
   const gatesFrom = unit.automatic ?? checked
   const fired = await gateOut(deps, unit, dir, gatesFrom, unit.automatic ?? start)
   if (deps.signal?.aborted) return { kind: 'none', reason: 'interrupted', unpublished: true }
-  await refuseSymlinks(dir, [`${WORK_DIR}/out/${outputFile[deliver]}`])
+  await refuseSymlinks(dir, [`${WORK_DIR}/out/${reportFile}`])
   if (unit.gates) {
     const section = gatesSection(Object.keys(unit.gates), fired)
-    await prependSection(join(out, outputFile[deliver]), section, deliver !== 'push')
+    await prependSection(join(out, reportFile), section, deliver !== 'push')
   }
   // A draft left to you by hand promises no later run.
   if (held && !failedStep) {
@@ -163,7 +163,7 @@ export async function publishSlice(
         ? `Status: ask${held.url ? `, questions on ${held.url}` : ''}`
         : continueLine(held.continued)
     const section = unit.gates ? line : `${line}\n\n---`
-    await prependSection(join(out, outputFile[deliver]), section, deliver !== 'push')
+    await prependSection(join(out, reportFile), section, deliver !== 'push')
   }
   const unmet = Object.values(loops).find((l) => !l.held)
   // `runLine` splits a chain's cell at `; `.
@@ -218,14 +218,11 @@ async function verify(
     ...(await deps.check(unit.verify, unit, dir, () => {}, { from: start })),
   }
   const out = join(dir, WORK_DIR, 'out')
-  await refuseSymlinks(dir, [
-    `${WORK_DIR}/out/verify.log`,
-    `${WORK_DIR}/out/${outputFile[unit.deliver]}`,
-  ])
+  await refuseSymlinks(dir, [`${WORK_DIR}/out/verify.log`, `${WORK_DIR}/out/${reportFile}`])
   await mkdir(out, { recursive: true })
   await writeOutput(join(out, 'verify.log'), checkLog(ran))
   if (!ran.failed) return
-  await appendVerifyFailure(join(out, outputFile[unit.deliver]), ran)
+  await appendVerifyFailure(join(out, reportFile), ran)
   return `verify ${ran.stopped ? 'stopped' : 'failed'}`
 }
 

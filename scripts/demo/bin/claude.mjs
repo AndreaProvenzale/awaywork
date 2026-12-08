@@ -39,7 +39,7 @@ const units = {
       'export const retryAfter = (refillMs: number) => Math.ceil(refillMs / 1000)',
     )
     out(
-      'pr.md',
+      'report.md',
       'Answer bursts with a 429, not a 500',
       '',
       'Rate limits the public API with a token bucket per client key; bursts get a 429 with Retry-After instead of a 500.',
@@ -79,7 +79,7 @@ const units = {
       '}',
     )
     out(
-      'pr.md',
+      'report.md',
       'Export invoices as CSV',
       '',
       'Adds GET /invoices.csv, streaming one row per invoice with a header row.',
@@ -94,7 +94,7 @@ const units = {
       'export const retries = (status: number) => (status >= 500 ? 5 : 0)',
     )
     out(
-      'pr.md',
+      'report.md',
       'Retry webhooks on 5xx',
       '',
       'Retries a delivery that got a 5xx up to five times, backing off from 500 ms to a minute.',

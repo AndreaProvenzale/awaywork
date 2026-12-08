@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs'
 import { join, posix } from 'node:path'
 import type { Deliver } from '#core/types'
 import { type StepFiles, summaryOf, type UnitResult } from '#posts/report'
-import { outputFile, readOutput } from '#worker/clone/files'
+import { readOutput, reportFile, reportsOnly } from '#worker/clone/files'
 import type { Outcome } from '#worker/deliver/publish'
 import type { StepReport } from '#worker/deliver/slice'
 
@@ -32,10 +32,10 @@ export async function leftBy(
   const slice = posix.join('units', chainId, 'out')
   const all: StepFiles = {
     log: posix.join(step, 'worker.log'),
-    report: posix.join(step, 'out', outputFile.report),
+    ...(reportsOnly(r.planned.unit.deliver) && { report: posix.join(step, 'out', reportFile) }),
     diff: posix.join(step, 'out', 'diff.patch'),
     ...(lead && {
-      sliceBody: posix.join(slice, outputFile[deliver]),
+      sliceBody: posix.join(slice, reportFile),
       sliceDiff: posix.join(slice, 'diff.patch'),
     }),
   }

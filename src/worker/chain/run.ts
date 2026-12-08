@@ -8,7 +8,14 @@ import type { PlannedUnit } from '#plan/foreman'
 import type { PostState } from '#posts/comments'
 import type { UnitResult } from '#posts/report'
 import { bounded } from '#util/text'
-import { copyOut, outputFile, reportsOnly, WORK_DIR } from '#worker/clone/files'
+import {
+  copyOut,
+  refuseSymlinks,
+  reportFile,
+  reportsOnly,
+  WORK_DIR,
+  writeOutput,
+} from '#worker/clone/files'
 import { type Publisher, publishSlice } from '#worker/deliver/slice'
 import type { Ready } from '#worker/units/ready'
 import { delivered, leanText, leftBy, notReady, resultOf } from '#worker/units/results'
@@ -36,7 +43,8 @@ const pin =
     const copy = await mkdtemp(join(tmpdir(), 'awaywork-pin-'))
     try {
       await copyOut(join(clone, WORK_DIR, 'out'), copy)
-      return await pinOut(run, first, copy, [outputFile.report], storeNotes)
+      await rm(join(copy, reportFile), { force: true })
+      return await pinOut(run, first, copy, [reportFile], storeNotes)
     } finally {
       await rm(copy, { recursive: true, force: true })
     }
@@ -75,6 +83,10 @@ async function publishChain(run: Run, cs: ChainState) {
           : gitUnrestored(dir)
             ? "the clone's .git was refused"
             : cs.unmerged
+      if (!kept && cs.body && !reportsOnly(deliver)) {
+        await refuseSymlinks(dir, [`${WORK_DIR}/out/${reportFile}`])
+        await writeOutput(join(dir, WORK_DIR, 'out', reportFile), cs.body)
+      }
       const askedOn = ownItems(first).find((i) => !commentRefused(run, first, i))
       // The footer records it even when no later run goes on, to hold dependents back; a one-off has none, and left nothing to go on from.
       const held = cs.leaves && !first.unit.oneOff ? { ...cs.leaves, url: askedOn?.url } : undefined
@@ -206,15 +218,14 @@ export async function runChain(
       const skipped: string[] = []
       const pins =
         deliver === 'report'
-          ? await pinOut(run, first, out, [outputFile.report], storeNotes, undefined, skipped)
+          ? await pinOut(run, first, out, [reportFile], storeNotes, undefined, skipped)
           : []
       // A lean post links its report: one whose put failed goes in the post whole, the gates' card with it; one the store skipped stays home.
       const whole =
         deliver === 'report' &&
         first.unit.lean &&
-        ![...pins.map((pin) => pin.name), ...skipped].includes(outputFile.report)
-      if (whole)
-        storeNotes.push(`${outputFile.report} isn't in the store: the post shows all of it`)
+        ![...pins.map((pin) => pin.name), ...skipped].includes(reportFile)
+      if (whole) storeNotes.push(`${reportFile} isn't in the store: the post shows all of it`)
       const text = (deliver === 'report' && !whole && (await summary())) || resultOf(outcome)
       lead.result = await postResult(run, first, text, status, cs.leaves?.continued, post, pins)
     }

@@ -223,7 +223,7 @@ function run(): RunReport {
           'No code changes: the red check is the visual diff job, which fails on main too since #212.',
         files: {
           log: 'units/acme-web-3/1-fix/worker.log',
-          sliceBody: 'units/acme-web-3/out/pr.md',
+          sliceBody: 'units/acme-web-3/out/report.md',
         },
       },
       {

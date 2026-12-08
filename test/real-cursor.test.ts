@@ -73,7 +73,7 @@ it.skipIf(!process.env.AWAYWORK_REAL)(
 
     expect(result.status).toBe('done')
     expect(await readFile(join(dir, 'hello.txt'), 'utf8')).toMatch(/hello world/)
-    expect(await readFile(join(dir, '.away/out/pr.md'), 'utf8')).not.toBe('')
+    expect(await readFile(join(dir, '.away/out/report.md'), 'utf8')).not.toBe('')
     expect((await git(dir, 'status', '--porcelain')).stdout).toBe('')
     expect(existsSync(join(dir, '.away/agent-home/.cursor/cli-config.json'))).toBe(true)
   },

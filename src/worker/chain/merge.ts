@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { execa } from 'execa'
 import { bin } from '#config/paths'
 import { counted } from '#util/text'
-import { outputFile, WORK_DIR, writeOutput } from '#worker/clone/files'
+import { reportFile, WORK_DIR, writeOutput } from '#worker/clone/files'
 import { git } from '#worker/clone/git'
 import { inClone } from '#worker/clone/workspace'
 import { addTo } from './handoff'
@@ -36,7 +36,7 @@ const literal = (paths: string[]) => paths.map((p) => `:(literal)${p}`)
 
 /**
  * Merges `origin/<into>`, as the clone fetched it, into its branch `branch`, as a merge commit made with
- * `env`'s git config; one that conflicts is aborted, unless `keep` leaves it in the working tree. A clean one leaves its summary in `pr.md`.
+ * `env`'s git config; one that conflicts is aborted, unless `keep` leaves it in the working tree. A clean one leaves its summary in `report.md`.
  */
 export async function mergeBase(
   dir: string,
@@ -65,7 +65,7 @@ export async function mergeBase(
   log(`git merge ${into} (${head.slice(0, 7)}): exit ${merge.exitCode}\n${merge.all}`)
   if (merge.exitCode === 0) {
     const summary = `${message}: ${counted(commits, 'commit')}, ${into} at ${head.slice(0, 7)}.`
-    await writeOutput(join(dir, WORK_DIR, 'out', outputFile.push), `${summary}\n`)
+    await writeOutput(join(dir, WORK_DIR, 'out', reportFile), `${summary}\n`)
     return { kind: 'merged', commit: await git(dir, 'rev-parse', 'HEAD'), commits }
   }
   const paths = names(await git(dir, 'diff', '-z', '--name-only', '--diff-filter=U'))

@@ -413,7 +413,7 @@ it('leaves its draft untouched when the forge refuses it mid-run, committed or n
   const answered: Provider = {
     ...fakeProvider('claude'),
     async *run(job) {
-      await writeFile(join(job.dir, '.away/out/pr.md'), 'Add a\n\nNothing more to do.')
+      await writeFile(join(job.dir, '.away/out/report.md'), 'Add a\n\nNothing more to do.')
       await writeFile(join(job.dir, '.away/out/status'), 'done')
       yield { type: 'done', ok: true, turns: 1 }
     },

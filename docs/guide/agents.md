@@ -147,6 +147,6 @@ Plans and tasks:
     "status": "done",
     "outcome": { "kind": "none", "reason": "nothing" },
     "summary": "No code changes: both red checks are unrelated to this diff.",
-    "files": { "log": "units/acme-api-5/1-fix/worker.log", "sliceBody": "units/acme-api-5/out/pr.md" }
+    "files": { "log": "units/acme-api-5/1-fix/worker.log", "sliceBody": "units/acme-api-5/out/report.md" }
   }
   ```

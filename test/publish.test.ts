@@ -78,7 +78,7 @@ describe('publish', () => {
     await git(dir, 'add', '.')
     await git(dir, 'commit', '-qm', message)
   }
-  const body = (text: string) => writeFile(join(dir, '.away/out/pr.md'), text)
+  const body = (text: string) => writeFile(join(dir, '.away/out/report.md'), text)
 
   beforeEach(async () => {
     const root = await mkdtemp(join(tmpdir(), 'awaywork-publish-'))
@@ -510,10 +510,10 @@ describe('publish', () => {
     await expect(publish(unit(), dir, forge, clean, 'r1', start)).rejects.toThrow(
       '.away/out/diff.patch in the clone is a symlink',
     )
-    await rm(join(dir, '.away/out/pr.md'))
-    await symlink(outside, join(dir, '.away/out/pr.md'))
+    await rm(join(dir, '.away/out/report.md'))
+    await symlink(outside, join(dir, '.away/out/report.md'))
     await expect(publish(unit(), dir, forge, clean, 'r1', start)).rejects.toThrow(
-      '.away/out/pr.md in the clone is a symlink',
+      '.away/out/report.md in the clone is a symlink',
     )
     expect(await readFile(outside, 'utf8')).toBe('mine\n')
     expect(forge.branches.size).toBe(0)
@@ -522,7 +522,7 @@ describe('publish', () => {
   it('reads a FIFO left as the PR body as no body, without waiting on it', async () => {
     await commit('first')
     await mkdir(join(dir, '.away/out'), { recursive: true })
-    await execa('mkfifo', [join(dir, '.away/out/pr.md')])
+    await execa('mkfifo', [join(dir, '.away/out/report.md')])
     const forge = fakeForge()
     expect(await publish(unit(), dir, forge, clean, 'r1', start)).toEqual({
       kind: 'none',

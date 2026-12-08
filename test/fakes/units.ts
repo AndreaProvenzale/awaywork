@@ -68,7 +68,7 @@ export const worker: Provider = {
       await writeFile(join(job.dir, 'fix.txt'), 'fixed')
       await git(job.dir, 'add', 'fix.txt')
       await git(job.dir, 'commit', '-qm', 'Fix the build')
-      await writeFile(join(out, 'pr.md'), 'Fix the build\n\nRan the failing test.')
+      await writeFile(join(out, 'report.md'), 'Fix the build\n\nRan the failing test.')
     }
     yield { type: 'log', line: 'working' }
     yield { type: 'quota', quota: quota(0.45) }
@@ -143,7 +143,7 @@ export const committer: Provider = {
       await writeFile(join(job.dir, `${job.unit.id}.txt`), 'done')
       await git(job.dir, 'add', `${job.unit.id}.txt`)
       await git(job.dir, 'commit', '-qm', `Work on ${job.unit.id}`)
-      await writeFile(join(out, 'pr.md'), `Work on ${job.unit.id}\n\nDone.`)
+      await writeFile(join(out, 'report.md'), `Work on ${job.unit.id}\n\nDone.`)
     }
     yield { type: 'done', ok: true, turns: 1 }
   },
@@ -171,7 +171,7 @@ export function looper(
         await writeFile(join(job.dir, `${job.unit.id}.txt`), 'done')
         await git(job.dir, 'add', '.')
         await git(job.dir, 'commit', '-qm', `Work on ${job.unit.id}`)
-        await writeFile(join(out, 'pr.md'), 'Add rate limits\n\nDone.')
+        await writeFile(join(out, 'report.md'), 'Add rate limits\n\nDone.')
       }
       yield { type: 'done', ok: true, turns: 1 }
     },
@@ -291,7 +291,7 @@ export const asker = (questions: string, commits = false, status?: string): Prov
       await writeFile(join(job.dir, 'a.txt'), 'a')
       await git(job.dir, 'add', '.')
       await git(job.dir, 'commit', '-qm', 'Add a')
-      await writeFile(join(job.dir, '.away/out/pr.md'), 'Add a\n\nDone.')
+      await writeFile(join(job.dir, '.away/out/report.md'), 'Add a\n\nDone.')
     }
     if (questions) await writeFile(join(job.dir, '.away/out/questions.md'), questions)
     if (status) await writeFile(join(job.dir, '.away/out/status'), status)

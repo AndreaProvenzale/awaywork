@@ -86,7 +86,7 @@ const resolver = (
 /** Resolves `a.txt` keeping both sides, and says so. */
 const bothSides = async (dir: string) => {
   await writeFile(join(dir, 'a.txt'), 'mine\ntheirs\n')
-  await writeFile(join(dir, '.away/out/pr.md'), 'a.txt: kept both lines.\n')
+  await writeFile(join(dir, '.away/out/report.md'), 'a.txt: kept both lines.\n')
 }
 
 const resolving = parseConfig(`
@@ -412,14 +412,14 @@ queue: [{ skill: sync, where: { type: issue }, deliver: push }]
     ['setup commits', bothSides, moved, withRepo('git add -A && git commit -qm setup', 'true')],
     [
       'the worker leaves markers',
-      (dir: string) => writeFile(join(dir, '.away/out/pr.md'), 'Done.\n'),
+      (dir: string) => writeFile(join(dir, '.away/out/report.md'), 'Done.\n'),
       'conflict markers left in a.txt, not pushed',
     ],
     [
       'the worker drops the base',
       async (dir: string) => {
         await git(dir, 'merge', '--abort')
-        await writeFile(join(dir, '.away/out/pr.md'), 'Kept mine.\n')
+        await writeFile(join(dir, '.away/out/report.md'), 'Kept mine.\n')
       },
       'the resolution keeps nothing of main, not pushed',
     ],
@@ -428,7 +428,7 @@ queue: [{ skill: sync, where: { type: issue }, deliver: push }]
       async (dir: string) => {
         await git(dir, 'merge', '--abort')
         await writeFile(join(dir, 'a.txt'), 'merged\n')
-        await writeFile(join(dir, '.away/out/pr.md'), 'a.txt: merged.\n')
+        await writeFile(join(dir, '.away/out/report.md'), 'a.txt: merged.\n')
       },
       "the resolution undoes main's change to b.txt, not pushed",
     ],
@@ -485,7 +485,7 @@ queue: [{ skill: sync, where: { type: issue }, deliver: push }]
     let seen = ''
     const worker = resolver(async (dir) => {
       seen = await readFile(join(dir, 'a.txt'), 'utf8')
-      await writeFile(join(dir, '.away/out/pr.md'), 'Done.\n')
+      await writeFile(join(dir, '.away/out/report.md'), 'Done.\n')
     })
     const { report } = await sync(at, onBase(at.main, { conflicts: true }), config, worker)
     expect(seen).toMatch(/^<{10} HEAD\n/)
@@ -519,7 +519,7 @@ queue: [{ skill: sync, where: { type: issue }, deliver: push }]
     const worker = resolver(async (dir) => {
       const resolved = `<<<<<<< ours\n${kept}\n>>>>>>> theirs\nmine\ntheirs\n`
       await writeFile(join(dir, 'a.txt'), resolved)
-      await writeFile(join(dir, '.away/out/pr.md'), 'a.txt: kept both lines.\n')
+      await writeFile(join(dir, '.away/out/report.md'), 'a.txt: kept both lines.\n')
     })
     const { report } = await sync(at, onBase(at.main, { conflicts: true }), config, worker)
     expect(report.results[0]?.outcome).toMatchObject(outcome)
@@ -546,7 +546,7 @@ queue: [{ skill: sync, where: { type: issue }, deliver: push }]
     async (_, base, feature, common, path) => {
       const at = await origin({ ...base, 'base-2.txt': '2' }, feature, common)
       const worker = resolver((dir) =>
-        writeFile(join(dir, '.away/out/pr.md'), `${path}: kept mine.\n`),
+        writeFile(join(dir, '.away/out/report.md'), `${path}: kept mine.\n`),
       )
       const { report } = await sync(at, onBase(at.main, { conflicts: true }), config, worker)
       expect(report.results[0]?.outcome).toMatchObject({
@@ -576,7 +576,7 @@ queue: [{ skill: sync, where: { type: issue }, deliver: push }]
     let context = ''
     const worker = resolver(async (dir) => {
       context = await readFile(join(dir, '.away/context/merge.md'), 'utf8')
-      await writeFile(join(dir, '.away/out/pr.md'), 'Done.\n')
+      await writeFile(join(dir, '.away/out/report.md'), 'Done.\n')
       if (keep) await writeFile(join(dir, 'café.txt'), 'mine')
     })
     const { report } = await sync(at, onBase(at.main, { conflicts: true }), config, worker)

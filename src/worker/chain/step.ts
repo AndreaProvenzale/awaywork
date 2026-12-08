@@ -29,9 +29,9 @@ import { commandEnv, gateEnv, setupEnv, workerEnv } from '#worker/clone/env'
 import {
   copyOut,
   notSymlink,
-  outputFile,
   readOutput,
   refuseSymlinks,
+  reportFile,
   reportsOnly,
   WORK_DIR,
   writeOutput,
@@ -141,6 +141,16 @@ export async function writablePaths(
   return found
 }
 
+/** What a skill written before report.md carried the PR body wrote it to. */
+const oldBodyFile = 'pr.md'
+
+/** A committing step's report.md is the chain's body from then on. */
+async function keepBody(cs: ChainState): Promise<void> {
+  await refuseSymlinks(cs.dir, [`${WORK_DIR}/out/${reportFile}`])
+  const body = await readOutput(join(cs.dir, WORK_DIR, 'out', reportFile))
+  if (body.trim()) cs.body = body
+}
+
 /**
  * What follows awaywork's own merge when no worker resolves it: setup only when there's a `verify` to need it,
  * then a clean merge publishes as a push. A conflict isn't an attempt: the next run, reading it, plans a provider.
@@ -195,6 +205,7 @@ async function settle(
     result.status = 'done'
     cs.merged = merge.commit
     cs.ran = true
+    await keepBody(cs)
     result.made = `a merge of ${counted(merge.commits, 'commit')}`
   }
 }
@@ -380,6 +391,7 @@ export async function runStep(run: Run, cs: ChainState, i: number) {
       previous:
         cs.previous ?? (reuse && !retryOf ? undefined : await lastReport(run, unit, chainDir)),
       reuse,
+      body: cs.body,
       shipped,
       pinned,
       chain: steps,
@@ -545,7 +557,11 @@ export async function runStep(run: Run, cs: ChainState, i: number) {
     }
     result.verdict = await readVerdict(dir)
     const commits = await commitsSince(dir, start)
-    const report = (await readOutput(join(dir, WORK_DIR, 'out', outputFile.report))).trim()
+    const report = (await readOutput(join(dir, WORK_DIR, 'out', reportFile))).trim()
+    const committing = !reportsOnly(unit.deliver)
+    // A committing step's report.md is the chain's body, not a report of the step's own.
+    const stepReport = committing ? '' : report
+    const oldBody = (await readOutput(join(dir, WORK_DIR, 'out', oldBodyFile))).trim()
     const questions = (await readOutput(join(dir, WORK_DIR, 'out', 'questions.md'))).trim()
     const status = await readStatus(dir)
     if (status && status !== 'done' && status !== 'ask' && status !== 'continue')
@@ -564,7 +580,7 @@ export async function runStep(run: Run, cs: ChainState, i: number) {
       )
     // Unless it says it asks, a step that committed went on: its questions aren't the chain's to ask.
     const asks = !!questions && (status === 'ask' || reportsOnly(unit.deliver) || commits === 0)
-    result.made = made(commits, report, asks ? questions : '')
+    result.made = made(commits, stepReport, asks ? questions : '')
     // awaywork concludes the merge the worker resolved, from its working tree, and nothing setup or it committed.
     if (cs.resolving && (await head(dir)) !== cs.resolving.start)
       cs.unmerged = `HEAD moved since the clone: awaywork makes the merge, not pushed`
@@ -581,8 +597,8 @@ export async function runStep(run: Run, cs: ChainState, i: number) {
           ...(also.length ? [`Also changed: ${also.join(', ')}`] : []),
           ...(untracked.length ? [`Left out, untracked: ${untracked.join(', ')}`] : []),
         ]
-        await refuseSymlinks(dir, [`${WORK_DIR}/out/${outputFile.push}`])
-        await prependSection(join(dir, WORK_DIR, 'out', outputFile.push), lines.join('\n\n'), false)
+        await refuseSymlinks(dir, [`${WORK_DIR}/out/${reportFile}`])
+        await prependSection(join(dir, WORK_DIR, 'out', reportFile), lines.join('\n\n'), false)
       }
     }
     const modelFull =
@@ -593,8 +609,9 @@ export async function runStep(run: Run, cs: ChainState, i: number) {
       const out = join(unitDir, 'out')
       const keep = () => {
         cs.verdict = result.verdict ?? cs.verdict
-        if (report) {
-          reports.push({ id: unit.id, skill: unit.skill, text: report, out })
+        if (committing && report) cs.body = report
+        if (stepReport) {
+          reports.push({ id: unit.id, skill: unit.skill, text: stepReport, out })
           result.reported = true
         }
         cs.previous = { skill: unit.skill, out }
@@ -602,9 +619,10 @@ export async function runStep(run: Run, cs: ChainState, i: number) {
       cs.retrying = { result, start, saved, keep }
       return
     }
+    if (committing) await keepBody(cs)
     cs.verdict = result.verdict ?? cs.verdict
-    if (report) {
-      reports.push({ id: unit.id, skill: unit.skill, text: report, out: join(unitDir, 'out') })
+    if (stepReport) {
+      reports.push({ id: unit.id, skill: unit.skill, text: stepReport, out: join(unitDir, 'out') })
       result.reported = true
     }
     // What the next step works from: a committing step's commits, a report step's report.
@@ -613,7 +631,13 @@ export async function runStep(run: Run, cs: ChainState, i: number) {
       cs.interrupted = true
       cs.ended = { reason: 'interrupted' }
     } else if (worker.status !== 'done') cs.ended = { reason: `${unit.id} ${worker.status}` }
-    else if (asks) {
+    else if (oldBody) {
+      Object.assign(result, {
+        status: 'failed',
+        reason: `wrote ${WORK_DIR}/out/${oldBodyFile}: write ${WORK_DIR}/out/${reportFile} instead, same format`,
+      })
+      cs.ended = { reason: `${unit.id} failed` }
+    } else if (asks) {
       cs.ended = { reason: `${unit.id} asked questions`, passedOver: true }
       cs.asked = { step: unit.id, text: questions }
       if (status === 'ask') cs.leaves = leave(run, cs, 'ask')
@@ -649,6 +673,8 @@ export async function runStep(run: Run, cs: ChainState, i: number) {
     log(`error: ${(e as Error).stack}`)
     cs.ended = { reason: `${unit.id} error: ${(e as Error).message}` }
     if (loop) loop.ended ??= cs.ended.reason
+    // What a step that crashed left stays the body.
+    if (!reportsOnly(unit.deliver)) await keepBody(cs).catch(() => {})
   } finally {
     await new Promise((done) => logFile.end(done))
     const lost = lostToWorker(dir)
