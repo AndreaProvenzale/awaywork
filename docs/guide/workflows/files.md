@@ -15,7 +15,7 @@ Files awaywork reads itself:
 | File | Read as |
 | --- | --- |
 | `report.md` | The PR body, a push's summary, or the report; the post's text on a plan or report rule |
-| `summary.md` | The few lines a [lean post](#what-comes-back) carries in place of the report |
+| `summary.md` | The few lines a [lean post](#files-that-come-back) carries in place of the report |
 | `plan.yml` | A [plan](./plans.md)'s tasks, with its optional contract file |
 | `review.json` | Line comments for a [pending review](../results.md#each-deliver) |
 | `questions.md`, `status` | A step that [asks](./questions.md#questions) or says [`continue`](./questions.md#continue) |
@@ -25,7 +25,7 @@ Any other file is kept with the run and reaches [notify](../results.md#notify) a
 
 ## Files in
 
-A step gets its items in `.away/context/` ([The worker](../how-it-works.md#the-worker)) and pinned files back ([What comes back](#files-that-come-back)).
+A step gets its items in `.away/context/` ([The worker](../how-it-works.md#the-worker)) and pinned files back ([What comes back](#what-comes-back)).
 
 ## The store
 
