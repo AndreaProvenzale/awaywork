@@ -87,11 +87,10 @@ Pinned report.md: file:///…/cfg/files/a63b0dec-63e2-4701-968e-8350ad439bae/rep
 
 A lean plan lists its tasks (`Tasks:`, `- api: VAT export endpoint`, ...) in place of `plan.yml`, which is pinned with its contract and report, so only summary and task list count toward the 30 KB limit.
 
-- `post: full` keeps the whole comment, report inline, and pins only the other files.
 - A step with no `summary.md` gets its report's first five lines, and a morning report line.
 - Pins sit below everything the model wrote, right above the mark, so a `Pinned` line in a report pins nothing.
 - A PR step's files, screenshots say, are pinned in the PR body's footer the same way.
-- Without a store, posts are full and files stay in the run dir, for the [notify](../results.md#notify) hook.
+- Without a store, posts are full (the report inline, plan and contract included) and files stay in the run dir, for the [notify](../results.md#notify) hook.
 
 ### What comes back
 
