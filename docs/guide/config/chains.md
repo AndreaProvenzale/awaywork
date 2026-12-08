@@ -54,7 +54,7 @@ How a chain ends:
 
 Details:
 
-- A skill commits unless its metadata says it reports, as `plan` and `review` do. A chain that committed nothing publishes its reports, joined, as one.
+- A skill commits unless its metadata says it reports, as `plan` and `review` do. A chain that committed nothing publishes its reports, joined, as one; with no report step's, its committing step's `report.md` stands in, unless the chain asked: a step wrote `questions.md`.
 - The rule's `deliver` decides where commits go; steps have no `deliver` or `branch`. A committing skill that should only report is a [skill of your own](../skills.md#write-your-own).
 - `model: { claude: [sonnet, opus] }` [retries a failed step](./queue-rules.md#retry-on-the-next-model) on the second, and the chain goes on.
 - A chain counts once against [caps](./providers.md#windows-limits-and-budget) and its rule's `units`, once its first step has a provider; over a cap it's skipped whole.

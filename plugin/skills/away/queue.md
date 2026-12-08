@@ -32,7 +32,7 @@ Turn what the developer wants offloaded into rules, check them on their real ite
 
    A gate that checks proof of the change (screenshots, a recording, a response) comes with the skill that leaves it: follow [`prove.md`](prove.md) on this draft, then go on from step 5.
 
-   `where: { approved: <skill> }` takes the items whose newest post that they approved or that went ahead is that skill's, even on a tracker awaywork can't move cards on. Top-level `store: { command, secrets, read }` is a script that keeps the files a post pins, or skips one by printing `{"skip": true}` (https://andreaprovenzale.github.io/awaywork/guide/workflows/store.md); with one, posts are lean.
+   `where: { approved: <skill> }` takes the items whose newest post that they approved or that went ahead is that skill's, even on a tracker awaywork can't move cards on. Top-level `store: { command, secrets, read }` is a script that keeps the files a post pins, or skips one by printing `{"skip": true}` (https://andreaprovenzale.github.io/awaywork/guide/workflows/files.md#the-store); with one, posts are lean.
 
 5. **Check on real items.** `awaywork --config <draft> plan --rules --json` reads the sources and probes no provider. It prints:
 
