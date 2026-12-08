@@ -677,15 +677,12 @@ it('names report.md for a step that wrote pr.md and then failed', async () => {
   const provider = looper({})
   const { report } = await loopRun('queue: [{ skill: implement }]', [issue(1)], {
     ...provider,
-    async *run(job, signal) {
-      yield* provider.run(job, signal)
-      const out = join(job.dir, '.away/out')
-      await rm(join(out, 'report.md'))
-      await writeFile(join(out, 'pr.md'), 'Add rate limits\n\nDone.')
+    async *run(job) {
+      await writeFile(join(job.dir, '.away/out/pr.md'), 'Add rate limits\n\nDone.')
       yield { type: 'done', ok: false, turns: 1 }
     },
   })
 
   expect(report.results[0]?.status).toBe('failed')
-  expect(formatReport(report)).toContain('write .away/out/report.md instead')
+  expect(report.results[0]?.reason).toContain('write .away/out/report.md instead')
 })
