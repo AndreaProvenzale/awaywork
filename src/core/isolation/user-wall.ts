@@ -4,13 +4,16 @@ import { bin } from '#config/paths'
 import { type Egress, sharedEgress } from './egress'
 import { inAwayworkImage, sudoArgs, WORKER } from './sudo'
 
-/** One command per rule, `-C` first so a second run adds nothing. Each goes in first, so the last is the first checked. */
+/**
+ * One command per rule, `-C` first so a second run adds nothing. Each goes in first, so the last is the first checked.
+ * A loopback port under 1024 is a service of the machine, never the worker's own server: a resolver, or the proxy GitHub runs on some hosted runners.
+ */
 const rules = (tool: string, user: string) =>
   [
     '-j REJECT',
     '-o lo -j ACCEPT',
-    '-o lo -p udp --dport 53 -j REJECT',
-    '-o lo -p tcp --dport 53 -j REJECT',
+    '-o lo -p udp --dport 0:1023 -j REJECT',
+    '-o lo -p tcp --dport 0:1023 -j REJECT',
   ].map((rule) => {
     const match = `OUTPUT -m owner --uid-owner ${user} ${rule}`
     return `sudo ${tool} -C ${match} 2> /dev/null || sudo ${tool} -I ${match}`
@@ -25,7 +28,7 @@ const resolverLines = (user: string) => [
   'sudo systemctl reload dbus 2> /dev/null || true',
 ]
 
-/** What root runs once for the worker user: leave it only loopback, bar DNS on it and the resolver's sockets, which would answer for it. IPv4 and IPv6. */
+/** What root runs once for the worker user: leave it only loopback, bar its ports under 1024 and the resolver's sockets, which would answer for it. IPv4 and IPv6. */
 export const wallLines = (user = WORKER): string[] => [
   ...rules('iptables', user),
   ...rules('ip6tables', user),

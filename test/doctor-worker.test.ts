@@ -45,7 +45,7 @@ it("prints a named profile's wall rules where the wall is missing, as a failure"
   expect(check.status).toBe('FAIL')
   expect(check.what).toBe('network wall')
   expect(check.detail).toContain(
-    'sudo iptables -I OUTPUT -m owner --uid-owner awaywork-work -o lo -p tcp --dport 53 -j REJECT',
+    'sudo iptables -I OUTPUT -m owner --uid-owner awaywork-work -o lo -p tcp --dport 0:1023 -j REJECT',
   )
   expect(check.detail).toContain(
     'sudo ip6tables -I OUTPUT -m owner --uid-owner awaywork-work -j REJECT',

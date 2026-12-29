@@ -41,12 +41,12 @@ COPY --chmod=755 <<"EOF" /usr/local/sbin/awaywork-wall
 set -euo pipefail
 iptables -C OUTPUT -m owner --uid-owner awaywork -j REJECT 2> /dev/null || iptables -I OUTPUT -m owner --uid-owner awaywork -j REJECT
 iptables -C OUTPUT -m owner --uid-owner awaywork -o lo -j ACCEPT 2> /dev/null || iptables -I OUTPUT -m owner --uid-owner awaywork -o lo -j ACCEPT
-iptables -C OUTPUT -m owner --uid-owner awaywork -o lo -p udp --dport 53 -j REJECT 2> /dev/null || iptables -I OUTPUT -m owner --uid-owner awaywork -o lo -p udp --dport 53 -j REJECT
-iptables -C OUTPUT -m owner --uid-owner awaywork -o lo -p tcp --dport 53 -j REJECT 2> /dev/null || iptables -I OUTPUT -m owner --uid-owner awaywork -o lo -p tcp --dport 53 -j REJECT
+iptables -C OUTPUT -m owner --uid-owner awaywork -o lo -p udp --dport 0:1023 -j REJECT 2> /dev/null || iptables -I OUTPUT -m owner --uid-owner awaywork -o lo -p udp --dport 0:1023 -j REJECT
+iptables -C OUTPUT -m owner --uid-owner awaywork -o lo -p tcp --dport 0:1023 -j REJECT 2> /dev/null || iptables -I OUTPUT -m owner --uid-owner awaywork -o lo -p tcp --dport 0:1023 -j REJECT
 ip6tables -C OUTPUT -m owner --uid-owner awaywork -j REJECT 2> /dev/null || ip6tables -I OUTPUT -m owner --uid-owner awaywork -j REJECT
 ip6tables -C OUTPUT -m owner --uid-owner awaywork -o lo -j ACCEPT 2> /dev/null || ip6tables -I OUTPUT -m owner --uid-owner awaywork -o lo -j ACCEPT
-ip6tables -C OUTPUT -m owner --uid-owner awaywork -o lo -p udp --dport 53 -j REJECT 2> /dev/null || ip6tables -I OUTPUT -m owner --uid-owner awaywork -o lo -p udp --dport 53 -j REJECT
-ip6tables -C OUTPUT -m owner --uid-owner awaywork -o lo -p tcp --dport 53 -j REJECT 2> /dev/null || ip6tables -I OUTPUT -m owner --uid-owner awaywork -o lo -p tcp --dport 53 -j REJECT
+ip6tables -C OUTPUT -m owner --uid-owner awaywork -o lo -p udp --dport 0:1023 -j REJECT 2> /dev/null || ip6tables -I OUTPUT -m owner --uid-owner awaywork -o lo -p udp --dport 0:1023 -j REJECT
+ip6tables -C OUTPUT -m owner --uid-owner awaywork -o lo -p tcp --dport 0:1023 -j REJECT 2> /dev/null || ip6tables -I OUTPUT -m owner --uid-owner awaywork -o lo -p tcp --dport 0:1023 -j REJECT
 iptables -C OUTPUT -m owner --uid-owner awaywork -d 127.0.0.11 -j REJECT 2> /dev/null || iptables -I OUTPUT -m owner --uid-owner awaywork -d 127.0.0.11 -j REJECT
 EOF
 # Nothing world-writable to plant in, nor a default ACL that makes it so again.
