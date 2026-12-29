@@ -5,7 +5,7 @@ import { execa } from 'execa'
 import { bin } from '#config/paths'
 import type { Unit } from '#core/types'
 import { discard, readVerdict, snapshot } from '#worker/chain/handoff'
-import { outputFile, readOutput, refuseSymlinks, WORK_DIR } from '#worker/clone/files'
+import { readOutput, refuseSymlinks, reportFile, WORK_DIR, writeOutput } from '#worker/clone/files'
 import { changedPaths, git, head } from '#worker/clone/git'
 import { inClone } from '#worker/clone/workspace'
 import type { Publisher } from './slice'
@@ -157,7 +157,7 @@ export async function gateOut(
   await mkdir(out, { recursive: true })
   const left = await filesIn(out)
   const judged = new Map(left)
-  if (report !== undefined) judged.set(outputFile.report, Buffer.from(`${report}\n`))
+  if (report !== undefined) judged.set(reportFile, Buffer.from(`${report}\n`))
   await rm(join(dir, copy), { recursive: true, force: true })
   await putBack(join(dir, copy), judged)
   for (const [path, data] of judged)
@@ -192,9 +192,10 @@ async function judged(
   const clearOwn = async () => {
     await refuseSymlinks(dir, [`${WORK_DIR}/out`])
     await mkdir(out, { recursive: true })
-    for (const file of [outputFile.report, 'verdict', 'status'])
-      await rm(join(out, file), { force: true })
+    for (const file of [reportFile, 'verdict', 'status']) await rm(join(out, file), { force: true })
   }
+  // The judge writes its own report.md: a commit chain's body goes back once it's done.
+  const body = await readOutput(join(out, reportFile))
   await clearOwn()
   // Git reads `out/` through attributes, a `.away/.gitattributes` too, so it's also compared and put back as bytes.
   const files = await filesIn(out)
@@ -204,7 +205,7 @@ async function judged(
   const why = await judge(name, skill, unit, dir, on, instructions)
   await refuseSymlinks(dir, [`${WORK_DIR}/out`])
   const verdict = await readVerdict(dir)
-  const report = await readOutput(join(out, outputFile.report))
+  const report = await readOutput(join(out, reportFile))
   await clearOwn()
   const after = await snapshot(dir)
   const changed =
@@ -216,6 +217,7 @@ async function judged(
     await discard(dir, start, saved)
     await putBack(out, files)
   }
+  if (body) await writeOutput(join(out, reportFile), body)
   const lines = [
     ...(why ? [`judge didn't run: ${why}`] : []),
     ...(changed ? ['the judge changed the clone; awaywork dropped its changes'] : []),

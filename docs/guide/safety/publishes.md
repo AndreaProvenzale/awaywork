@@ -49,7 +49,7 @@ To [continue](../workflows/questions.md#continue) its work, the next run fast-fo
 - It never merges, approves or requests reviewers, and writes to PRs and issues only as [Tracker writes](#tracker-writes) says. Your [`notify` command](../results.md#pr-labels-reviewers-and-ready-for-review) can, as you.
 - A `deliver: pr` PR opens ready, so GitHub asks the code owners. It opens as a draft when a step failed or stopped or the run ended first, a step asked with `ask` or said `continue`, `verify` failed, a loop ended before its `until`, or a [gate](../workflows/gates.md) fired.
 - A PR stacked on an awaywork PR joins that PR's GitHub stack, or starts one, only while that PR tops its stack or has none. Linking edits neither, but GitHub merges stacks bottom-up (merging one merges those below) and rebases the ones above.
-- Only when the agent wrote `pr.md`, for a PR or a push, and only once the chain ended. A run killed before that publishes nothing more.
+- Only when the agent wrote `report.md`, for a PR or a push, and only once the chain ended. A run killed before that publishes nothing more.
 
 ## The PR body
 

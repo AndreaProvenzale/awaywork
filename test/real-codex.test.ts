@@ -83,7 +83,7 @@ it.skipIf(!process.env.AWAYWORK_REAL)(
     // On the free plan one unit outspends the paced month, so the after-run reading can stop it.
     expect(['done', 'stopped: quota']).toContain(result.status)
     expect(await readFile(join(dir, 'hello.txt'), 'utf8')).toMatch(/hello world/)
-    expect(await readFile(join(dir, '.away/out/pr.md'), 'utf8')).not.toBe('')
+    expect(await readFile(join(dir, '.away/out/report.md'), 'utf8')).not.toBe('')
     expect((await git(dir, 'status', '--porcelain')).stdout).toBe('')
   },
   300_000,

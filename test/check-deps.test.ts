@@ -268,7 +268,7 @@ describe('a check dependency run by run', () => {
         await writeFile(join(job.dir, id === 'api' ? 'openapi.yaml' : `${id}.txt`), `# ${id}'s\n`)
         await git(job.dir, 'add', '.')
         await git(job.dir, 'commit', '-qm', `Implement ${id}`)
-        await writeFile(join(job.dir, '.away/out/pr.md'), `Implement ${id}\n\nDone.`)
+        await writeFile(join(job.dir, '.away/out/report.md'), `Implement ${id}\n\nDone.`)
         yield { type: 'done', ok: true, turns: 1 }
       },
     }
@@ -448,7 +448,7 @@ describe('a plan fanned out on Bitbucket', () => {
         await writeFile(join(job.dir, id === 'api' ? 'openapi.yaml' : `${id}.txt`), `# ${id}'s\n`)
         await git(job.dir, 'add', '.')
         await git(job.dir, 'commit', '-qm', `Implement ${id}`)
-        await writeFile(join(job.dir, '.away/out/pr.md'), `Implement ${id}\n\nDone.`)
+        await writeFile(join(job.dir, '.away/out/report.md'), `Implement ${id}\n\nDone.`)
         yield { type: 'done', ok: true, turns: 1 }
       },
     }

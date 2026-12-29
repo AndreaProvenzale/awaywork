@@ -7,7 +7,7 @@ import { readBackPosts } from '#posts/posts'
 import type { UnitResult } from '#posts/report'
 import { readBack } from '#posts/store'
 import { elsewhere, latestResult } from '#tasks/plan-file'
-import { outputFile, readOutput, writeOutput } from '#worker/clone/files'
+import { readOutput, reportFile, writeOutput } from '#worker/clone/files'
 import type { Previous, Shipped } from '#worker/clone/workspace'
 import { maskSecrets } from '#worker/process/command'
 import type { Run } from './state'
@@ -23,7 +23,7 @@ async function earlierReport(
     const last = attempts[`${item.source}:${item.key}`]?.report
     if (!last || last.runId === thisRun) continue
     const out = join(runsDir, last.runId, 'units', last.unit, last.step, 'out')
-    if ((await readOutput(join(out, outputFile.report))).trim())
+    if ((await readOutput(join(out, reportFile))).trim())
       return { skill: last.skill, out, earlierRun: last.runId }
   }
 }
@@ -63,7 +63,7 @@ export async function lastReport(
   if (!text?.trim()) return undefined
   const out = join(chainDir, 'earlier')
   await mkdir(out, { recursive: true })
-  await writeOutput(join(out, outputFile.report), `${text.trim()}\n`)
+  await writeOutput(join(out, reportFile), `${text.trim()}\n`)
   return { skill: unit.skill, out, left: resume?.url ?? item.url }
 }
 

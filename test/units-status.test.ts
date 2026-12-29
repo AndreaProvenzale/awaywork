@@ -183,6 +183,19 @@ it('opens a ready PR, untouched, when a later step asks without a status file', 
   expect(opened[0]?.left).toBeUndefined()
 })
 
+it('says asked questions, not the body, for a no-commit step that asks without a status file', async () => {
+  const askedWithBody: Provider = {
+    ...fakeProvider('claude'),
+    async *run(job) {
+      await writeFile(join(job.dir, '.away/out/report.md'), 'No change\n\nThe red check is flaky.')
+      await writeFile(join(job.dir, '.away/out/questions.md'), 'Which?')
+      yield { type: 'done', ok: true, turns: 1 }
+    },
+  }
+  const { report } = await finishedRun('  - skill: implement', [yours(1)], askedWithBody)
+  expect(report.results[0]?.outcome).toEqual({ kind: 'none', reason: 'asked questions' })
+})
+
 it('reads a status it does not know, or ask without questions, as no status file', async () => {
   const unknown = await finishedRun(
     '  - skill: implement',
@@ -413,7 +426,7 @@ it('leaves its draft untouched when the forge refuses it mid-run, committed or n
   const answered: Provider = {
     ...fakeProvider('claude'),
     async *run(job) {
-      await writeFile(join(job.dir, '.away/out/pr.md'), 'Add a\n\nNothing more to do.')
+      await writeFile(join(job.dir, '.away/out/report.md'), 'Add a\n\nNothing more to do.')
       await writeFile(join(job.dir, '.away/out/status'), 'done')
       yield { type: 'done', ok: true, turns: 1 }
     },

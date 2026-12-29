@@ -324,7 +324,7 @@ async function slice() {
   const { dir, from } = await committed(['src/app.ts'])
   await writeFile(join(dir, '.git/info/exclude'), '/.away/\n')
   await mkdir(join(dir, '.away/out'), { recursive: true })
-  await writeFile(join(dir, '.away/out/pr.md'), 'Add VAT\n\nDone.\n')
+  await writeFile(join(dir, '.away/out/report.md'), 'Add VAT\n\nDone.\n')
   await writeFile(join(dir, '.away/out/diff.patch'), 'the diff\n')
   return { dir, from }
 }
@@ -378,7 +378,6 @@ it('drops what a judge changed in the clone, and fires its gate whatever it says
       await writeFile(join(dir, 'src/app.ts'), 'y')
       await git(dir, 'commit', '-qam', 'judged')
     },
-    (dir: string) => writeFile(join(dir, '.away/out/pr.md'), 'Add VAT\n\nReviewed: safe.\n'),
     (dir: string) => writeFile(join(dir, '.away/out/extra.md'), 'x'),
     async (dir: string) => {
       await rm(join(dir, '.away/out'), { recursive: true })
@@ -389,11 +388,11 @@ it('drops what a judge changed in the clone, and fires its gate whatever it says
       await writeFile(join(dir, 'src/new.ts'), 'y')
       await git(dir, 'add', 'src/new.ts')
     },
-    (dir: string) => link(join(dir, '.away/out/pr.md'), join(dir, '.away/pr-link')),
+    (dir: string) => link(join(dir, '.away/out/diff.patch'), join(dir, '.away/diff-link')),
     // Git normalizes the CRLFs on add and writes them back on checkout: only the bytes differ.
     async (dir: string) => {
-      await writeFile(join(dir, '.away/.gitattributes'), 'out/pr.md text eol=crlf\n')
-      await writeFile(join(dir, '.away/out/pr.md'), 'Add VAT\r\n\r\nDone.\r\n')
+      await writeFile(join(dir, '.away/.gitattributes'), 'out/diff.patch text eol=crlf\n')
+      await writeFile(join(dir, '.away/out/diff.patch'), 'x\r\n')
     },
   ]) {
     const { dir, from } = await slice()
@@ -410,9 +409,9 @@ it('drops what a judge changed in the clone, and fires its gate whatever it says
     ])
     expect(await git(dir, 'rev-parse', 'HEAD')).toBe(tip)
     expect(await git(dir, 'status', '--porcelain')).toBe('')
-    expect(await readFile(join(dir, '.away/out/pr.md'), 'utf8')).toBe('Add VAT\n\nDone.\n')
-    expect((await stat(join(dir, '.away/out/pr.md'))).nlink).toBe(1)
-    expect((await readdir(join(dir, '.away/out'))).sort()).toEqual(['diff.patch', 'pr.md'])
+    expect(await readFile(join(dir, '.away/out/report.md'), 'utf8')).toBe('Add VAT\n\nDone.\n')
+    expect((await stat(join(dir, '.away/out/report.md'))).nlink).toBe(1)
+    expect((await readdir(join(dir, '.away/out'))).sort()).toEqual(['diff.patch', 'report.md'])
   }
 })
 
@@ -447,7 +446,7 @@ it('clears a judge that also wrote its status', async () => {
   expect(await runJudges(judge, unit({ risk: { skills: ['judge'] } }), dir, { from, out })).toEqual(
     [],
   )
-  expect((await readdir(join(dir, '.away/out'))).sort()).toEqual(['diff.patch', 'pr.md'])
+  expect((await readdir(join(dir, '.away/out'))).sort()).toEqual(['diff.patch', 'report.md'])
 })
 
 it("fails closed: a judge that didn't run or finish fires, whatever it wrote", async () => {

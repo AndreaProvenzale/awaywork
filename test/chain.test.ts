@@ -144,7 +144,7 @@ async function originForge(root: string) {
 /**
  * Reports with `verdicts[id]` and `reviews[id]` as its review.json, or commits `<id>.txt` and keeps the
  * PR body; `fail` stops a unit at max turns, `idle` makes nothing, `abort` presses Ctrl-C in it; `seen`,
- * `prompts` and `bodies` keep each step's `previous/` listing, prompt and `previous/pr.md`.
+ * `prompts` and `bodies` keep each step's `previous/` listing, prompt and `previous/report.md`.
  */
 function worker(
   verdicts: Record<string, string> = {},
@@ -166,7 +166,9 @@ function worker(
       if (opts.seen) opts.seen[job.unit.id] = (await readdir(previous).catch(() => [])).sort()
       if (opts.prompts) opts.prompts[job.unit.id] = job.prompt
       if (opts.bodies)
-        opts.bodies[job.unit.id] = await readFile(join(previous, 'pr.md'), 'utf8').catch(() => '')
+        opts.bodies[job.unit.id] = await readFile(join(previous, 'report.md'), 'utf8').catch(
+          () => '',
+        )
       if (opts.abort?.id === job.unit.id) {
         opts.abort.controller.abort()
         yield { type: 'done', ok: false, turns: 1 }
@@ -186,7 +188,7 @@ function worker(
         await writeFile(join(job.dir, `${job.unit.id}.txt`), 'done')
         await git(job.dir, 'add', '.')
         await git(job.dir, 'commit', '-qm', `Work on ${job.unit.id}`)
-        await writeFile(join(out, 'pr.md'), 'Add rate limits\n\nDone.')
+        await writeFile(join(out, 'report.md'), 'Add rate limits\n\nDone.')
       }
       if (opts.fail?.includes(job.unit.id)) {
         yield { type: 'done', ok: false, turns: 60, error: 'max turns' }
@@ -311,8 +313,8 @@ it('runs a chain with a loop in one clone and opens one draft PR with every step
   ])
   const files = await git(origin, 'ls-tree', '--name-only', 'away/acme-api-1')
   expect(files.stdout.split('\n')).toEqual(['acme-api-1-fix-1.txt', 'acme-api-1.txt'])
-  expect(seen['acme-api-1-review-1']).toEqual(['diff.patch', 'pr.md'])
-  expect(seen['acme-api-1-fix-1']).toEqual(['pr.md', 'report.md', 'verdict'])
+  expect(seen['acme-api-1-review-1']).toEqual(['diff.patch', 'report.md'])
+  expect(seen['acme-api-1-fix-1']).toEqual(['report.md', 'verdict'])
   expect(formatPlan(plan)).toContain(
     [
       '     then loop review ⇄ fix until verdict approve, at most 3 rounds',
@@ -1173,7 +1175,7 @@ it('hands a chain its first step the report an earlier run left, and later steps
   ])
   expect(seen['acme-api-1']).toEqual(['report.md'])
   expect(prompts['acme-api-1']).toContain('in run r0, `review` left its report')
-  expect(seen['acme-api-1-review']).toEqual(['diff.patch', 'pr.md'])
+  expect(seen['acme-api-1-review']).toEqual(['diff.patch', 'report.md'])
 })
 
 it('hands a retried first step the report an earlier run left', async () => {
