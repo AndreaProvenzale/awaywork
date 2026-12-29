@@ -6,7 +6,7 @@ import { inAwayworkImage, sudoArgs, WORKER } from './sudo'
 
 /**
  * One command per rule, `-C` first so a second run adds nothing. Each goes in first, so the last is the first checked.
- * A loopback port under 1024 is a service of the machine, never the worker's own server: a resolver, or the proxy GitHub runs on some hosted runners.
+ * A loopback port under 1024 is a service of the machine, not the worker's own server (outside a container, which lets any user listen there): a resolver, or the proxy GitHub runs on some hosted runners.
  */
 const rules = (tool: string, user: string) =>
   [
