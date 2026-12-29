@@ -96,7 +96,7 @@ awaywork posts here for [CARD-1](https://tracker.example/CARD-1), Export VAT rep
 <!-- awaywork thread item=tracker:CARD-1 -->
 ```
 
-- **It's the card's thread now.** Its comments follow the card's in `item.md` and wherever awaywork reads posts, so plans, posts that wait, held moves, [pins](./store.md#files-that-come-back) and questions work there. Every post for the card goes there, other rules' and tasks' too, so keep a card's rules on one thread. A reply counts as a change to the card (awaywork's posts don't).
+- **It's the card's thread now.** Its comments follow the card's in `item.md` and wherever awaywork reads posts, so plans, posts that wait, held moves, [pins](./files.md#files-that-come-back) and questions work there. Every post for the card goes there, other rules' and tasks' too, so keep a card's rules on one thread. A reply counts as a change to the card (awaywork's posts don't).
 - **Your reply decides:** `approve` on the issue, or `awaywork approve jira:ENG-2101` (or the thread's key, `github:acme/api#57`). A teammate's `approve` is context. Skips point at the thread: `CARD-1: waiting for your approval of story's result on https://github.com/acme/api/issues/212`.
 - **The card still decides** whether it's yours, every run: reassign it and its thread neither fans out nor takes answers. `on_done` moves stay on the card: one that can't move holds no move, and a plain post's move reports `couldn't move ENG-2101 to "Ready": jira can't write to its items`.
 - **Its end:** once the card's source says it's done, closed or merged, read back a week, the next run comments and closes the issue (`closed https://github.com/acme/api/issues/212, CARD-1's thread: the card is closed`; a dry run says `would close`).

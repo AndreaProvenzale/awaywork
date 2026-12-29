@@ -38,7 +38,7 @@ It's a one-off rule, last in the queue, for that run alone: `plan` doesn't show 
 
 - Any listed skill but `judge` (a gate) and `sync` (needs `deliver: push`).
 - No `on_done`, `deliver`, `wait`, thread or gates of its own (top-level gates still apply): a draft PR on a new `away/` branch, or a report.
-- Nothing on the item: no comment, move or thread. What a rule would post, questions included, stays in the report; a draft's `.away/out/` files still go to your [`store`](./workflows/store.md).
+- Nothing on the item: no comment, move or thread. What a rule would post, questions included, stays in the report; a draft's `.away/out/` files still go to your [`store`](./workflows/files.md#the-store).
 - Nothing goes on from it: after `continue` or `ask` you finish the draft or report by hand, and the attempt counts for no rule.
 
 ## Where skills come from
@@ -150,7 +150,7 @@ Frontmatter and rule keys:
 - `with: { key: value }` on a rule or step lists values in the prompt's Parameters section (multi-line values JSON-quoted on one line). Document them under `metadata`, e.g. `metadata: { depth: "quick or thorough" }`; awaywork doesn't check them.
 - `skills: [name]` on a rule, or top-level, adds skills the agent may call.
 
-What a skill writes in `.away/out/`:
+What a skill writes in `.away/out/` (where the files go is on [Files](./workflows/files.md)):
 
 - **`status`:** one word when a step stops, as the harness asks: `done`, `ask` or `continue`. A skill writing none works as before ([Questions](./workflows/questions.md#questions), [Continue](./workflows/questions.md#continue)).
 - **`verdict`:** one lowercase word, like `pass`, shown in the report and matched by a [loop](./config/chains.md#loops)'s `until`.

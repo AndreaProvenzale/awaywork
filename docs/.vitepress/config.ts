@@ -55,7 +55,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Plans', link: '/guide/workflows/plans' },
       { text: 'Tasks', link: '/guide/workflows/tasks' },
       { text: 'Posts that wait and threads', link: '/guide/workflows/posts' },
-      { text: 'Store', link: '/guide/workflows/store' },
+      { text: 'Files', link: '/guide/workflows/files' },
       { text: 'Proving a change', link: '/guide/workflows/proving' },
     ],
   },

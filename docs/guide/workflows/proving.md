@@ -4,7 +4,7 @@ description: A skill of your own shows the change does what the card asks, and g
 
 # Proving a change
 
-How a change is proven differs per repo: an end-to-end run against the PR's preview, a flow on a simulator, a curl script, a seeded query (Playwright, Maestro and friends). So awaywork ships no skill for it and reads no proof format. You write your repo's skill, or [`/away`](../away.md#the-skill) writes it with you, and the pieces above carry it: a [report task](./tasks.md#report-tasks) that [waits on the preview](./tasks.md#waiting-on-a-check), [gates](./tasks.md#a-gate-on-a-report-task) on what it left, the [store](./store.md) for the files.
+How a change is proven differs per repo: an end-to-end run against the PR's preview, a flow on a simulator, a curl script, a seeded query (Playwright, Maestro and friends). So awaywork ships no skill for it and reads no proof format. You write your repo's skill, or [`/away`](../away.md#the-skill) writes it with you, and the pieces above carry it: a [report task](./tasks.md#report-tasks) that [waits on the preview](./tasks.md#waiting-on-a-check), [gates](./tasks.md#a-gate-on-a-report-task) on what it left, the [store](./files.md#the-store) for the files.
 
 The example: `acme/web` gets a preview per PR, reported as the `Preview` check that links to it, and its `pnpm smoke <url> <flow>` drives one flow there, saving a screenshot per step.
 
@@ -85,7 +85,7 @@ The script gate is [`evidence-gate.sh`](https://github.com/AndreaProvenzale/away
 - It sees that the files exist, not what they show, and runs nothing the manifest says.
 - It reads the manifest as plain lines, not as YAML: `criteria:`, then per entry `- criterion: <text>`, `files` as a list on one line or a name per line, and `gap: <text>`, each on one line. Any other line fires it with the line's number, a `|` block, a list carried onto the next line or a quoted key included, so nothing it can't read passes.
 - A name is a path of ASCII letters, digits, `.`, `_` and `-`, with `/` between folders.
-- The step's own files aren't proof: `evidence.yml`, `report.md`, `summary.md`, `pr.md`, `push.md`, `questions.md`, `plan.yml`, `review.json`, `status`, `verdict`, `diff.patch`, `check.log`, `verify.log` and any `judge-*.log`, at the top of `.away/out/`.
+- The step's own files aren't proof: [Evidence](./files.md#evidence) lists them.
 
 On the manifest above, with the first two criteria's files in place:
 
@@ -113,14 +113,7 @@ Fire when a criterion of the card is missing from it or reworded into something 
 
 With both clear the result is posted on the card and the task is done. One that fires [posts it to wait](./tasks.md#a-gate-on-a-report-task), `- proof: no file for criterion 3` on top: `approve` accepts the gap, anything else runs the task again.
 
-With a [store](./store.md), each file goes through its `put`, `kind` being the file's name under `.away/out/`, so the script decides where screenshots go and what stays behind:
-
-```js
-if (op.op === 'put' && op.kind.endsWith('.zip')) {
-  console.log(JSON.stringify({ skip: true })) // a trace stays in the run dir
-  process.exit(0)
-}
-```
+With a [store](./files.md#the-store), each file goes through its `put`, and the script decides where screenshots go and what stays behind: [Evidence](./files.md#evidence).
 
 Other shapes:
 

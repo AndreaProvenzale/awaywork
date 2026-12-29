@@ -114,9 +114,9 @@ It gets no forge token, and no source's or other provider's secret ([Safety](./s
 
 ## Delivery
 
-A rule's `deliver` says what its unit leaves. The opt-in ones are never a skill's default: only a rule picks them.
+A rule's `deliver` says what the rule hands over. The opt-in ones are never a skill's default: only a rule picks them.
 
-| `deliver` | Leaves |
+| `deliver` | Hands over |
 | --- | --- |
 | `draft_pr` | A draft PR. The default |
 | `pr` | A PR ready for review. Opt-in |
@@ -125,4 +125,4 @@ A rule's `deliver` says what its unit leaves. The opt-in ones are never a skill'
 | `plan` | A plan posted on your item, waiting for your approval. Opt-in |
 | `push` | Commits fast-forwarded onto your own PR. Opt-in |
 
-The worker never pushes or posts. It commits, and writes what it wants published to `.away/out/report.md`: the PR's title and body, a push's summary, or a report. Awaywork does the rest. A skill commits unless it reports, as `review` and `plan` do, and a chain that committed nothing reports. What each value does, and when a `pr` stays a draft, is in [Each `deliver`](./results.md#each-deliver).
+The worker never pushes or posts. It commits and writes `.away/out/report.md`, and awaywork does the rest. A skill commits unless it reports, as `review` and `plan` do, and a chain that committed nothing reports. [Where results go](./results.md) has the four families a unit leaves, and [Each `deliver`](./results.md#each-deliver) what each value does and when a `pr` stays a draft.

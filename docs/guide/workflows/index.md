@@ -1,5 +1,5 @@
 ---
-description: Where awaywork stops for you and how work goes on from your answer, covering questions on your item, drafts that continue, gates and decision cards, plans split into tasks across repos, posts that wait for your approve, threads, the files a store keeps, and proving a change with a skill of your own.
+description: Where awaywork stops for you and how work goes on from your answer, covering questions on your item, drafts that continue, gates and decision cards, plans split into tasks across repos, posts that wait for your approve, threads, the files a step leaves and a store keeps, and proving a change with a skill of your own.
 ---
 
 # Workflows
@@ -12,7 +12,7 @@ Where a run stops for a person, and how the work goes on from your answer:
 - [Plans](./plans.md): a feature across a few PRs or repos is split into tasks you approve first.
 - [Posts that wait](./posts.md#posts-that-wait): a report you read before the next stage starts.
 - [Threads](./posts.md#threads): the card can't take awaywork's posts, so they go to a GitHub issue.
-- [Store](./store.md): big plans, contracts and screenshots live outside the post and [come back](./store.md#files-that-come-back) to the next step.
+- [Files](./files.md): what a step leaves in `.away/out/`, and a store for big plans, contracts and screenshots that [come back](./files.md#files-that-come-back) to the next step.
 - [Proving a change](./proving.md): a skill of your own shows the change does what the card asks, and gates check what it left.
 
 None of this is kept in the state dir: every wait is read off the item, its PR or its thread, so a fresh runner still waits and goes on.
