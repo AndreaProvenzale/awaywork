@@ -31,7 +31,7 @@ queue:
 | `network` | Hosts [the agent's shell](./repos.md) may reach, on top of the top-level and repo ones |
 | `writable` | Paths [the agent's shell](./repos.md) may write besides the clone, on top of the top-level and repo ones |
 | `gates` | The rule's [own gates](../workflows/gates.md#gates-of-a-rule-s-own), on top of the top-level and repo ones |
-| `wait`, `post`, `thread` | Plan and report posts: [waiting](../workflows/posts.md#posts-that-wait), [lean or full](../workflows/store.md#files-that-come-back), [where they go](../workflows/posts.md#threads) |
+| `wait`, `thread` | Plan and report posts: [waiting](../workflows/posts.md#posts-that-wait), [where they go](../workflows/posts.md#threads) |
 | `run` | `window` (default) or [`soon`](#run-soon) |
 
 Types, defaults and full meanings are in the [reference](../../reference/config.md#queue).
