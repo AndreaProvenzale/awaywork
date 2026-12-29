@@ -374,8 +374,8 @@ describe('the wall', () => {
     expect(rules.slice(0, 4).map((l) => l.split(' || ')[1])).toEqual([
       'sudo iptables -I OUTPUT -m owner --uid-owner awaywork-work -j REJECT',
       'sudo iptables -I OUTPUT -m owner --uid-owner awaywork-work -o lo -j ACCEPT',
-      'sudo iptables -I OUTPUT -m owner --uid-owner awaywork-work -o lo -p udp --dport 53 -j REJECT',
-      'sudo iptables -I OUTPUT -m owner --uid-owner awaywork-work -o lo -p tcp --dport 53 -j REJECT',
+      'sudo iptables -I OUTPUT -m owner --uid-owner awaywork-work -o lo -p udp --dport 0:1023 -j REJECT',
+      'sudo iptables -I OUTPUT -m owner --uid-owner awaywork-work -o lo -p tcp --dport 0:1023 -j REJECT',
     ])
     expect(rules[0]).toContain(
       'sudo iptables -C OUTPUT -m owner --uid-owner awaywork-work -j REJECT 2> /dev/null ||',

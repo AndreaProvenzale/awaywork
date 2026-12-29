@@ -1,5 +1,6 @@
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
+import { execa } from 'execa'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Phase } from '#core/isolation/egress'
 import { isolateWalled, useMode, wallUp } from '#core/isolation/index'
@@ -94,5 +95,13 @@ describe.skipIf(!process.env.AWAYWORK_WORKER_TEST)('network wall, live', () => {
       { secrets: [], egress: through(['*']) },
     )
     expect(resolver.output).not.toContain('reached')
+  })
+
+  it('reaches no loopback port under 1024, where GitHub’s egress proxy listens on some hosted runners', async () => {
+    const connect = 'timeout 3 bash -c "exec 3<>/dev/tcp/127.0.0.1/22" && echo reached'
+    const own = await execa('bash', ['-c', connect])
+    expect(own.stdout).toBe('reached')
+    const worker = await runCommand(connect, dir, env, { secrets: [], egress: through(['*']) })
+    expect(worker.output).not.toContain('reached')
   })
 })
