@@ -390,6 +390,7 @@ describe('the wall', () => {
     )
     const script = readFileSync('scripts/worker-user.sh', 'utf8')
     for (const line of wallLines('awaywork')) expect(script).toContain(`${line}\n`)
+    expect(script).toContain('-d 127.0.0.2 -j REJECT\n')
   })
 
   it('keeps the image’s script equal to the rules, as root, and walls Docker’s resolver', () => {

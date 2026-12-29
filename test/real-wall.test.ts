@@ -77,6 +77,11 @@ describe.skipIf(!process.env.AWAYWORK_WORKER_TEST)('network wall, live', () => {
     expect((await curl(`http://127.0.0.2:${port}/`, through(['127.0.0.2']))).output).toBe('200')
   })
 
+  it('refuses 127.0.0.2 without the proxy, where some hosted runners serve api.github.com', async () => {
+    const direct = await curl(`--noproxy "*" http://127.0.0.2:${port}/`, through(['*']))
+    expect(direct.output).toContain('000')
+  })
+
   it('refuses a host outside the phase, and says so in the log', async () => {
     lines.length = 0
     const result = await curl(`http://127.0.0.2:${port}/`, through(['acme.test']))
